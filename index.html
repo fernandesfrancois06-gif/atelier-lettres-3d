@@ -188,6 +188,8 @@ input[type=range]{width:100%;accent-color:var(--acc);min-height:30px}
 .decors button i{display:block;height:46px}.decors button span{display:block;padding:5px 8px}
 .decors button[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
 .vt .pr{background:#1240e0;color:#fff}
+.vt .ai{background:linear-gradient(135deg,#7b3cff,#ff4fa0);color:#fff}
+.aiw img{width:100%;border-radius:12px;display:block}.aiw textarea{min-height:150px;font-size:14px}.aiw ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14.5px}.aiw .row2{display:flex;gap:8px;flex-wrap:wrap}.aiw .row2 a,.aiw .row2 button{flex:1 1 160px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 @media(max-width:700px){.vt{gap:4px}.vt button{min-height:32px;padding:0 8px;font-size:12px}#vFit,#vRot{display:none}.vt .sp{display:none}}
 .pane.on{animation:fade .25s ease}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 #pres{position:fixed;inset:0;z-index:28;background:#05060a;display:none;color:#fff}
@@ -259,7 +261,7 @@ input[type=range]{width:100%;accent-color:var(--acc);min-height:30px}
  <div class="ed">
   <div id="view">
     <div class="vt">
-      <button id="vFit">Recentrer</button><button id="vFront">Face</button><button id="vHuman" aria-pressed="false">Silhouette 1,75 m</button><button id="vNight" aria-pressed="false">Soir</button><button id="vRot" aria-pressed="false">Rotation</button><span class="sp"></span><button id="vPhoto">Photo HD</button><button id="vPresent" class="pr">▶ Présenter au client</button>
+      <button id="vFit">Recentrer</button><button id="vFront">Face</button><button id="vHuman" aria-pressed="false">Silhouette 1,75 m</button><button id="vNight" aria-pressed="false">Soir</button><button id="vRot" aria-pressed="false">Rotation</button><span class="sp"></span><button id="vAI" class="ai">✨ Photo réaliste</button><button id="vPhoto">Photo HD</button><button id="vPresent" class="pr">▶ Présenter au client</button>
     </div>
     <div id="dims"></div>
   </div>
@@ -390,6 +392,21 @@ input[type=range]{width:100%;accent-color:var(--acc);min-height:30px}
   </div>
 </div>
 
+<div class="modal" id="mAI" role="dialog" aria-modal="true" aria-label="Photo réaliste">
+  <div class="mbox aiw">
+    <h2>✨ Photo réaliste avec Gemini (gratuit)</h2>
+    <img id="aiImg" alt="Image 3D de référence">
+    <ol>
+      <li>Touchez <b>« Enregistrer l'image et copier la consigne »</b>.</li>
+      <li>Ouvrez Gemini (ou ChatGPT), <b>glissez l'image</b> enregistrée dans la conversation et <b>collez la consigne</b> (Cmd+V).</li>
+      <li>Quand la photo vous plaît, téléchargez-la puis touchez <b>« Ajouter la photo au dossier »</b> : elle ira dans le BAT et la plaquette.</li>
+    </ol>
+    <button class="btn" id="aiGo">Enregistrer l'image et copier la consigne</button>
+    <div class="row2"><a class="btn g sm" href="https://gemini.google.com/app" target="_blank" rel="noopener">Ouvrir Gemini</a><a class="btn g sm" href="https://chatgpt.com/" target="_blank" rel="noopener">Ouvrir ChatGPT</a><label class="btn g sm" style="cursor:pointer">Ajouter la photo au dossier<input type="file" id="aiResFile" accept="image/*" hidden></label></div>
+    <details><summary class="note">Voir ou modifier la consigne</summary><textarea id="aiPrompt"></textarea><div class="row2" style="margin-top:6px"><button class="btn g sm" id="aiCopyBtn">Copier la consigne</button><button class="btn g sm" id="aiImgBtn">Enregistrer seulement l'image</button></div></details>
+    <button class="btn g" id="aiClose">Fermer</button>
+  </div>
+</div>
 <div class="modal" id="mHelp" role="dialog" aria-modal="true" aria-label="Aide">
   <div class="mbox help">
     <h2>Comment ça marche ?</h2>
@@ -6433,7 +6450,7 @@ async function loadFontFor(){if(!S.font.startsWith('c:')||customFonts[S.font])re
 /* ---------------- dossiers ---------------- */
 function nextRef(){const y=new Date().getFullYear();const n=jobs.filter(j=>(j.ref||'').startsWith('L'+y)).length+1;return 'L'+y+'-'+String(n).padStart(3,'0')}
 function newJob(preset){J={id:uid(),ref:nextRef(),client:'',contact:'',tel:'',mail:'',due:'',notes:'',status:'devis',created:Date.now()};
-  S=Object.assign(JSON.parse(JSON.stringify(DEF)),preset||{});if(preset&&preset.face&&!preset.side)S.side=preset.face;
+  S=Object.assign(JSON.parse(JSON.stringify(DEF)),preset||{});if(preset&&preset.face&&!preset.side)S.side=preset.face;if(preset&&preset.base&&!preset.fix)S.fix={none:'sol',socle:'socle',plaque:'plaque',mural:preset.stand>0?'tiges':'colle'}[preset.base];if(S.fix==='tiges')S.stand=Math.max(5,S.stand);
   hist.length=0;hi=-1;openEditor(1);dirty=true;$('nSave').textContent='Enregistrer •'}
 async function openJob(j){J=Object.assign({},j);S=Object.assign(JSON.parse(JSON.stringify(DEF)),j.s||{});hist.length=0;hi=-1;await loadFontFor();openEditor(j.client?2:1);dirty=false;$('nSave').textContent='Enregistré'}
 function openEditor(st){show('sEd');['jClient','jContact','jTel','jMail','jDue','jNotes'].forEach((id,i)=>$(id).value=J[['client','contact','tel','mail','due','notes'][i]]||'');
@@ -6525,7 +6542,7 @@ function pdfVector(){const W=stats.W*10,H=stats.H*10,M=15;let sc=1;const LIM=500
 function pdfBAT(){const doc=new jsPDF({unit:'mm',format:'a4',orientation:'l'});const Q=quote();const N=nest(Q.parts);const co=T.company||'Atelier Lettres 3D';
   const W=297,Hh=210;doc.setFillColor(18,64,224);doc.rect(0,0,W,20,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text('BON À TIRER · PROPOSITION DE LETTRAGE',12,13);
   doc.setFontSize(10);doc.setFont('helvetica','normal');doc.text(co,W-12,13,{align:'right'});
-  const img=fitFront(()=>shot(1600,1000,'image/jpeg',.9));doc.addImage(img,'JPEG',12,26,170,106);
+  if(J&&J.aiImg){const ii=new Image();ii.src=J.aiImg;const r=(ii.naturalWidth&&ii.naturalHeight)?ii.naturalWidth/ii.naturalHeight:1.5;const w=Math.min(170,106*r);doc.addImage(J.aiImg,'JPEG',12+(170-w)/2,26,w,w/r)}else{const img=fitFront(()=>shot(1600,1000,'image/jpeg',.9));doc.addImage(img,'JPEG',12,26,170,106)}
   const img2=shot(800,500,'image/jpeg',.85);doc.addImage(img2,'JPEG',12,136,82,51);
   doc.setTextColor(20);let y=30;const L=(a,b)=>{doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(90);doc.text(a.toUpperCase(),190,y);doc.setFont('helvetica','normal');doc.setFontSize(11);doc.setTextColor(15);const t=doc.splitTextToSize(String(b),95);doc.text(t,190,y+5);y+=7+t.length*4.6};
   L('Dossier',(J&&J.ref||'')+'   '+new Date().toLocaleDateString('fr-FR'));L('Client',[J&&J.client,J&&J.contact].filter(Boolean).join(' · ')||'—');
@@ -6800,6 +6817,32 @@ function celebrate(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)r
   const P=Array.from({length:120},()=>({x:innerWidth/2,y:innerHeight/3,vx:(Math.random()-.5)*14,vy:-Math.random()*12-4,r:Math.random()*6+3,c:['#1240e0','#ffd200','#d71920','#1f8a3b','#ff5fa2'][Math.random()*5|0],a:Math.random()*6}));let n=0;
   (function f(){g.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.4;p.a+=.2;g.save();g.translate(p.x,p.y);g.rotate(p.a);g.fillStyle=p.c;g.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);g.restore()});if(++n<90)requestAnimationFrame(f);else g.clearRect(0,0,c.width,c.height)})()}
 window.__parse=parseRequest;
+
+/* ---------------- photo réaliste par IA (Gemini / ChatGPT gratuits) ---------------- */
+const SCN={studio:'un studio photo professionnel, fond gris clair sans couture, éclairage doux de studio',blanc:'un salon élégant et lumineux, mur en enduit blanc, parquet en chêne clair',beton:'le hall d’accueil moderne d’une entreprise, murs en béton ciré, sol brillant',brique:'la façade d’un commerce en ville, mur de briques au-dessus d’une grande vitrine, trottoir',stand:'un stand de salon professionnel, moquette, cloisons blanches et spots',bois:'une salle de réception élégante pour un mariage, rideau de guirlandes lumineuses chaudes, parquet en bois',photo:'le lieu visible sur la photo fournie, en gardant exactement ce décor'};
+const FIN_EN={brut:'polystyrène blanc brut, aspect légèrement granuleux',mat:'peinture mate',satin:'peinture satinée',brillant:'laque brillante très lisse',vernis:'peinture vernie brillante',fluo:'peinture fluo',paillettes:'paillettes scintillantes',print:'face imprimée avec le visuel montré',metal:'aluminium brossé (Dibond)',miroir:'miroir métallique (Dibond miroir)',or_feuille:'feuille d’or véritable, aspect doré précieux',plexi_blanc:'plexiglas blanc opale brillant',plexi_noir:'plexiglas noir laqué très brillant',plexi_teinte:'plexiglas teinté dans la masse, brillant',plexi_miroir:'plexiglas miroir',plexi_cristal:'plexiglas transparent cristal',pvc_blanc:'PVC blanc',pvc_couleur:'PVC coloré',kraft:'carton kraft naturel',particules:'panneau de particules blanc',bois:'bois naturel (chêne) verni',vegetal:'mousse végétale stabilisée (lichen vert)',beton_fin:'effet béton'};
+const CNAME=c=>{const n=(CNAMES.find(x=>x[1].toLowerCase()===String(c).toLowerCase())||[])[0];return n?(NICE[n]||n):String(c).toUpperCase()};
+function aiPrompt(){const F=FACE[S.finish];const col=F.paint?(' de couleur '+CNAME(S.face)):'';const fix={colle:'collées à plat sur le mur',tiges:'fixées en applique sur des tiges acryliques transparentes, décollées de '+fmt(S.stand)+' du mur (effet flottant, ombre portée douce sur le mur)',socle:'posées sur un socle fin en PVC',equerres:'posées au sol, tenues par des équerres acryliques invisibles',lestage:'posées en extérieur avec des plaques de lestage discrètes',plaque:'fixées sur une plaque de fond',sol:'posées directement au sol'}[S.fix]||'';
+  const lum=S.light==='halo'?' Les lettres sont rétroéclairées par des LED '+(S.lcol==='#eef4ff'?'blanc froid':S.lcol==='#ffd8a0'?'blanc chaud':'de couleur '+CNAME(S.lcol))+' qui créent un halo lumineux doux sur le mur derrière.':S.light==='face'?' Les faces des lettres sont lumineuses (LED derrière un plexi opale).':S.light==='both'?' Lettres rétroéclairées avec halo et faces lumineuses.':'';
+  const txt=S.text.replace(/\n/g,' / ');
+  return `Transforme ce rendu 3D en une vraie photographie professionnelle, parfaitement réaliste, comme prise par un photographe pour un catalogue d’enseignes.
+
+À RESPECTER STRICTEMENT : garde exactement le même texte « ${txt} »${S.logo?' et le logo':''}, la même police, l’orthographe exacte, les mêmes proportions, la même mise en page et le même angle de vue. N’ajoute aucun autre texte, logo ni filigrane.
+
+Les lettres en relief mesurent ${fmt(S.h)} de haut et ${fmt(S.t)} d’épaisseur (largeur totale ${fmt(stats.W)}). Finition de la face : ${FIN_EN[S.finish]||F.n}${col}. Chants (côtés) : ${S.sideMode==='brut'?'polystyrène blanc brut':S.sideMode==='paint'?'peints couleur '+CNAME(S.side):'identiques à la face'}. Elles sont ${fix}.${lum}
+
+Décor : ${SCN[S.decor]||SCN.studio}${S.night?', en soirée, ambiance nocturne':', à la lumière du jour'}. Matières crédibles, ombres et reflets naturels, profondeur de champ légère, objectif 50 mm, très haute définition.`}
+let aiRef=null;
+function aiOpen(){busy(true);setTimeout(()=>{try{const keep=human.visible;human.visible=false;aiRef=photo(1536,1024,'image/jpeg',.92);human.visible=keep;$('aiImg').src=aiRef;$('aiPrompt').value=aiPrompt();$('mAI').classList.add('on')}finally{busy(false)}},40)}
+async function aiCopy(){try{await navigator.clipboard.writeText($('aiPrompt').value);return true}catch(e){$('aiPrompt').select();return false}}
+$('aiGo').onclick=async()=>{dl(base()+' pour IA.jpg',dataBlob(aiRef));const ok=await aiCopy();toast(ok?'Image enregistrée et consigne copiée : collez-la dans Gemini':'Image enregistrée. Copiez la consigne (sélectionnée) avec Cmd+C')};
+$('aiCopyBtn').onclick=async()=>{const ok=await aiCopy();toast(ok?'Consigne copiée':'Sélectionnez la consigne et copiez-la')};
+$('aiImgBtn').onclick=()=>{dl(base()+' pour IA.jpg',dataBlob(aiRef));toast('Image enregistrée dans Téléchargements')};
+$('aiClose').onclick=()=>$('mAI').classList.remove('on');$('mAI').addEventListener('click',e=>{if(e.target.id==='mAI')$('mAI').classList.remove('on')});
+$('aiResFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f||!J){if(!J)toast('Ouvrez d’abord un dossier');return}
+  const img=new Image();img.src=URL.createObjectURL(f);await img.decode();const k=Math.min(1,1800/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=img.width*k|0;c.height=img.height*k|0;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  J.aiImg=c.toDataURL('image/jpeg',.9);await save(true);$('mAI').classList.remove('on');celebrate();toast('Photo réaliste ajoutée au dossier : elle sera utilisée dans le BAT et la plaquette')});
+$('vAI').onclick=aiOpen;
 
 /* ---------------- démarrage ---------------- */
 (async()=>{try{await loadFonts()}catch(e){$('loading').textContent='Impossible de charger les polices.';return}
