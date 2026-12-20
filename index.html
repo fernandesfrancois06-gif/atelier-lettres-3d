@@ -304,6 +304,28 @@ input[type=range]{accent-color:var(--ink)}
 .prop{position:relative}
 .prop .del{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;background:rgba(17,19,24,.72);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer;backdrop-filter:blur(6px)}
 .prop .del:hover{background:#d92d20}
+#placePad{position:absolute;right:12px;bottom:52px;z-index:3;background:light-dark(rgba(255,255,255,.9),rgba(20,23,29,.88));border:1px solid var(--line);border-radius:12px;padding:8px;box-shadow:0 6px 20px rgba(0,0,0,.18);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;flex-direction:column;gap:6px;align-items:center;font-size:12px}
+#placePad[hidden]{display:none}
+#placePad b{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--acc)}
+#placePad .pg{display:grid;grid-template-columns:repeat(3,38px);gap:4px}
+#placePad .prow{display:flex;gap:4px}
+#placePad button{min-height:36px;min-width:38px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:650;font-size:13px;padding:0 8px;cursor:pointer}
+#placePad button:hover{border-color:var(--acc);color:var(--acc)}
+#placePad button:active{background:var(--acc);color:#fff}
+#tipBub{position:fixed;z-index:60;max-width:260px;background:#1e1b4b;color:#fff;font-size:13px;line-height:1.35;font-weight:500;padding:8px 11px;border-radius:10px;box-shadow:0 8px 24px rgba(30,27,75,.3);pointer-events:none;opacity:0;transform:translateY(4px) scale(.97);transition:opacity .15s,transform .15s;left:0;top:0}
+#tipBub.on{opacity:1;transform:none}
+#tipBub::after{content:"";position:absolute;left:var(--ax,50%);bottom:-5px;width:10px;height:10px;background:#1e1b4b;transform:translateX(-50%) rotate(45deg)}
+#tipBub.below::after{bottom:auto;top:-5px}
+@keyframes flashP{0%{box-shadow:inset 0 0 0 3px var(--acc)}100%{box-shadow:inset 0 0 0 3px transparent}}
+.flash{animation:flashP 1.2s ease-out}
+.top .tb[hidden]{display:none!important}
+.job{position:relative}
+.job .jdel{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;background:rgba(17,19,24,.7);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;z-index:2;cursor:pointer}
+.job .jdel:hover{background:#d92d20}
+.vt .vx{pointer-events:auto;width:34px;min-width:34px;padding:0;margin-left:-6px;border-radius:8px;background:#d92d20!important;color:#fff!important;border:0!important;font-weight:700}
+.vt .vx[hidden]{display:none}
+.ax{min-width:34px;min-height:34px;border-radius:50%;border:0;background:#d92d20;color:#fff;font-weight:700;cursor:pointer;margin:0 8px 0 -4px;align-self:center}
+.ax[hidden]{display:none}
 /* ===== Couleurs pro (2026-12) ===== */
 :root{--acc:#4f46e5;--acc2:#7c3aed;--pink:#db2777;--teal:#0d9488;--orange:#ea580c;--grad:linear-gradient(135deg,#4f46e5 0%,#7c3aed 55%,#db2777 100%)}
 .top{border-bottom:0;box-shadow:0 1px 0 var(--line)}
@@ -403,7 +425,7 @@ input[type=range],.chk input,input[type=checkbox]{accent-color:var(--acc)}
  <div class="ed">
   <div id="view">
     <div class="vt">
-      <button id="vFit">Recentrer</button><button id="vFront">Face</button><button id="vHuman" aria-pressed="false">Silhouette 1,75 m</button><button id="vNight" aria-pressed="false">Soir</button><button id="vRot" aria-pressed="false">Rotation</button><label class="vbtn" id="vClientLbl">📷 Photo du client<input type="file" id="vClient" accept="image/*" hidden></label><label class="vbtn vlogo" id="vLogoLbl">🏷️ Logo du client<input type="file" id="vLogo" accept=".svg,image/svg+xml,image/png,image/jpeg,.jpg,.jpeg,.png,.pdf,application/pdf" hidden></label><span class="sp"></span><button id="vAI" class="ai">✨ Photo réaliste</button><button id="vPhoto">Photo HD</button><button id="vPresent" class="pr">▶ Présenter au client</button>
+      <button id="vFit">Recentrer</button><button id="vFront">Face</button><button id="vHuman" aria-pressed="false">Silhouette 1,75 m</button><button id="vNight" aria-pressed="false">Soir</button><button id="vRot" aria-pressed="false">Rotation</button><label class="vbtn" id="vClientLbl">📷 Photo du client<input type="file" id="vClient" accept="image/*" hidden></label><button class="vx" id="vClientX" hidden title="Retirer la photo du client">✕</button><label class="vbtn vlogo" id="vLogoLbl">🏷️ Logo du client<input type="file" id="vLogo" accept=".svg,image/svg+xml,image/png,image/jpeg,.jpg,.jpeg,.png,.pdf,application/pdf" hidden></label><button class="vx" id="vLogoX" hidden title="Retirer le logo">✕</button><span class="sp"></span><button id="vAI" class="ai">✨ Photo réaliste</button><button id="vPhoto">Photo HD</button><button id="vPresent" class="pr">▶ Présenter au client</button>
     </div>
     <div id="dims"></div>
   </div>
@@ -483,7 +505,7 @@ input[type=range],.chk input,input[type=checkbox]{accent-color:var(--acc)}
       <h3>Mise en situation</h3>
       <div class="decors" id="decor"></div>
       <label class="chk"><input type="checkbox" id="night"> Ambiance de soirée (montre la lumière)</label>
-      <div id="lieuBox" hidden><p class="note" style="margin:4px 0 8px">Vraies photos 360° de lieux (Poly Haven, domaine public CC0) : les lettres sont posées dans la scène, avec la lumière et les ombres du lieu. Tournez la vue pour choisir l'angle.</p><div class="lieux" id="lieux"></div><label class="lab"><span class="row">Faire pivoter le lieu <b id="vLR"></b></span><input type="range" id="lieuRot" min="0" max="355" step="5"></label></div>
+      <div id="lieuBox" hidden><p class="note" style="margin:4px 0 8px">Vraies photos 360° de lieux (Poly Haven, domaine public CC0) : les lettres sont posées dans la scène, avec la lumière et les ombres du lieu. Tournez la vue pour choisir l'angle.</p><div class="lieux" id="lieux"></div><label class="lab"><span class="row">Faire pivoter le lieu <b id="vLR"></b></span><input type="range" id="lieuRot" min="0" max="355" step="5"></label><h3>Placer la pièce</h3><label class="lab"><span class="row">Hauteur au-dessus du sol <b id="vLY"></b></span><input type="range" id="lieuY" min="0" max="500" step="5"></label><label class="lab"><span class="row">Gauche / droite <b id="vLX"></b></span><input type="range" id="lieuX" min="-500" max="500" step="10"></label><label class="lab"><span class="row">Avancer / reculer <b id="vLZ"></b></span><input type="range" id="lieuZ" min="-500" max="500" step="10"></label><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn g sm" id="lieuWall">Coller au mur (1,50 m)</button><button class="btn g sm" id="lieuFloor">Poser au sol</button></div><p class="note" style="margin:0">Astuce : tournez d'abord le lieu pour avoir le mur en face, puis montez la pièce. Les flèches sur la vue 3D font la même chose.</p></div>
       <label class="file" id="photoLbl" hidden><b>Charger une photo du lieu</b> (vitrine, salle, stand)<input type="file" id="photoFile" accept="image/*"></label>
       <button class="btn next" data-next="6">Étape suivante : le devis →</button>
     </div>
@@ -6734,7 +6756,7 @@ const LIEUTH={"leadenhall_market": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAA
 const LIEU={};let skyMesh=null,skyId='';
 function groundSky(map,h,r){const g=new THREE.SphereGeometry(r,160,80);g.scale(1,1,-1);const p=g.attributes.position,v=new THREE.Vector3(),y1=-h*1.5;
   for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);if(v.y<0){const f=v.y<y1?-h/v.y:(1-v.y*v.y/(3*y1*y1));v.multiplyScalar(f);v.toArray(p.array,3*i)}}p.needsUpdate=true;
-  const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map,depthWrite:false,toneMapped:false}));m.renderOrder=-1;m.position.y=h;m.frustumCulled=false;m.onBeforeRender=(r,sc,c)=>{m.position.x=c.position.x;m.position.z=c.position.z;m.updateMatrixWorld()};return m}
+  const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map,depthWrite:false,toneMapped:false}));m.renderOrder=-1;m.position.y=h;m.frustumCulled=false;m.onBeforeRender=(r,sc,c)=>{m.position.x=c.position.x-(S.lx||0);m.position.z=c.position.z-(S.lz||0);m.position.y=h-(S.ly||0);m.updateMatrixWorld()};return m}
 function loadLieu(id){if(LIEU[id])return;LIEU[id]={};new THREE.TextureLoader().load(assetURL('lieu_'+id+'.jpg'),t=>{t.encoding=THREE.sRGBEncoding;t.anisotropy=R.capabilities.getMaxAnisotropy();const e=t.clone();e.needsUpdate=true;e.mapping=THREE.EquirectangularReflectionMapping;const pm=new THREE.PMREMGenerator(R);LIEU[id]={tex:t,env:pm.fromEquirectangular(e).texture};pm.dispose();e.dispose();busy(false);stage()},undefined,()=>{busy(false);delete LIEU[id];toast('Ce lieu n\'a pas pu être chargé')});busy(true)}
 function lieuUI(){const el=$('lieux');if(!el.children.length)el.innerHTML=LIEUX.map(l=>`<button data-l="${l[0]}" title="${l[1]}"><img src="${LIEUTH[l[0]]}" alt=""><span>${l[1]}</span></button>`).join('');
   el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===S.lieu)));$('lieuRot').value=S.lieuRot||0;$('vLR').textContent=(S.lieuRot||0)+'°'}
@@ -6838,6 +6860,7 @@ function stage(){
   const sc=sun.shadow.camera,ext=span*1.4;sc.left=sc.bottom=-ext;sc.right=sc.top=ext;sc.near=1;sc.far=span*8;sc.updateProjectionMatrix();
   fill.position.set(c.x-span,span*.6,span);
   human.position.set(box.isEmpty()?0:box.min.x-Math.max(50,span*.15),0,Math.max(10,(box.max.z+box.min.z)/2));
+  {const pp=$('placePad');if(pp)pp.hidden=d!=='lieu'}
   if(d==='lieu'){if(!S.lieu){S.lieu=LIEUX[0][0];S.lieuRot=LIEUX[0][5]}loadLieu(S.lieu)}
   {const fv=d==='lieu'?50:32;if(cam.fov!==fv){cam.fov=fv;cam.updateProjectionMatrix()}}
   shadowCatcher.visible=d==='photo'||d==='lieu';shadowCatcher.material.opacity=d==='lieu'?.5:.38;shadowCatcher.scale.set(span*6,span*6,1);shadowCatcher.position.set(c.x,.02,c.z);
@@ -6847,7 +6870,7 @@ function stage(){
     if(L&&L.tex){if(!skyMesh){skyMesh=groundSky(L.tex,160,3200);skyId=S.lieu;scene.add(skyMesh)}skyMesh.rotation.y=rot;scene.environment=L.env;if(scene.environmentRotation)scene.environmentRotation.y=rot}
     const k=info[2],ph=info[3]*Math.PI*2,th=Math.min(info[4],k==='i'?.2:.33)*Math.PI;const dir=new THREE.Vector3(-Math.cos(ph)*Math.sin(th),Math.cos(th),-Math.sin(ph)*Math.sin(th)).applyAxisAngle(new THREE.Vector3(0,1,0),rot);
     sun.position.copy(c).addScaledVector(dir,span*3);sun.color.set(k==='n'?0xffd2a0:k==='o'?0xfff3e2:0xffead2);sun.intensity=k==='o'?1.25:k==='n'?.35:.55;hemi.intensity=k==='n'?.05:.12;fill.intensity=0;R.toneMappingExposure=k==='n'?1.35:1.0;
-    shadowCatcher.material.opacity=k==='o'?.55:.42;shadowCatcher.scale.set(span*8,span*8,1)}
+    shadowCatcher.material.opacity=k==='o'?.55:.42;shadowCatcher.scale.set(span*8,span*8,1);shadowCatcher.position.y=.02-(S.ly||0)}
   if(key===setKey){return}setKey=key;clearGroup(set);
   const back=mural?0:Math.min(box.min.z,0)-Math.max(60,span*.45);const W=span*6,front=span*4;
   if(d==='studio'){const m=M({color:lin(night?'#1d2029':'#e9ecf1'),roughness:.92});set.add(cyclo(W,front,back,span*.7,span*3.2,m));scene.background=new THREE.Color(night?0x0b0c11:0xe9ecf1)}
@@ -7043,7 +7066,7 @@ function updateQuote(){if(!$('priceHT'))return;const Q=quote();
 
 /* ---------------- historique ---------------- */
 function pushHist(){const s=JSON.stringify(S);if(hist[hi]===s)return;hist.splice(hi+1);hist.push(s);if(hist.length>80)hist.shift();hi=hist.length-1;markDirty()}
-function undo(d){const n=hi+d;if(n<0||n>=hist.length)return;hi=n;S=JSON.parse(hist[hi]);histLock=true;ui();loadFontFor().then(()=>{build(true);histLock=false})}
+function undo(d){const n=hi+d;if(n<0||n>=hist.length){toast(d<0?'Rien à annuler':'Rien à refaire');return}hi=n;S=JSON.parse(hist[hi]);histLock=true;ui();loadFontFor().then(()=>{build(true);histLock=false})}
 function markDirty(){if(!J)return;dirty=true;$('nSave').textContent='Enregistrer •';clearTimeout(markDirty.t);markDirty.t=setTimeout(()=>save(true),2500)}
 
 /* ---------------- interface éditeur ---------------- */
@@ -7093,6 +7116,20 @@ const DEC=[['studio','Studio','linear-gradient(#f5f7fa,#d4d9e1)'],['blanc','Salo
 $('decor').innerHTML=DEC.map(d=>`<button data-v="${d[0]}"><i style="background:${d[2]}"></i><span>${d[1]}</span></button>`).join('');
 seg('decor','decor',()=>{$('photoLbl').hidden=S.decor!=='photo';$('lieuBox').hidden=S.decor!=='lieu';if(S.decor==='lieu')lieuUI();if(S.decor==='photo'&&!photoTex)toast('Chargez une photo du lieu juste en dessous');stage();pushHist()});
 $('lieux').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.lieu=b.dataset.l;S.lieuRot=(LIEUX.find(l=>l[0]===S.lieu)||[])[5]||0;lieuUI();stage();pushHist()});
+function lieuPos(){[['X','lx'],['Y','ly'],['Z','lz']].forEach(([a,k])=>{const v=Math.round(S[k]||0);$('lieu'+a).value=v;$('vL'+a).textContent=fmt(Math.abs(v))+(a==='X'&&v?(v<0?' à gauche':' à droite'):a==='Z'&&v?(v<0?' en arrière':' en avant'):'')})}
+{const _lu=lieuUI;lieuUI=function(){_lu();lieuPos()}}
+[['X','lx'],['Y','ly'],['Z','lz']].forEach(([a,k])=>{$('lieu'+a).addEventListener('input',e=>{S[k]=+e.target.value;lieuPos();stage()});$('lieu'+a).addEventListener('change',()=>pushHist())});
+$('lieuWall').onclick=()=>{S.ly=150;lieuPos();stage();pushHist();if(S.base!=='mural')toast('Pièce montée à 1,50 m. Pour une vraie pose murale, choisissez « Mural » à l’étape Pose')};
+$('lieuFloor').onclick=()=>{S.ly=0;lieuPos();stage();pushHist()};
+const pad=document.createElement('div');pad.id='placePad';pad.hidden=true;pad.innerHTML='<b>Déplacer</b><div class="pg"><span></span><button data-m="up" title="Monter">▲</button><span></span><button data-m="left" title="Vers la gauche">◀</button><button data-m="down" title="Descendre">▼</button><button data-m="right" title="Vers la droite">▶</button></div><div class="prow"><button data-m="fwd">Avancer</button><button data-m="back">Reculer</button></div><div class="prow"><button data-m="rot">↻ Pivoter</button><button data-m="wall">Au mur</button></div>';
+$('view').append(pad);
+pad.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=b.dataset.m,st=10;
+  const f=new THREE.Vector3().subVectors(cam.position,ctl.target);f.y=0;if(f.lengthSq()<1e-6)f.set(0,0,1);f.normalize();const r=new THREE.Vector3(f.z,0,-f.x);
+  const mv=(v,d)=>{S.lx=Math.max(-500,Math.min(500,(S.lx||0)+v.x*d));S.lz=Math.max(-500,Math.min(500,(S.lz||0)+v.z*d))};
+  if(m==='up')S.ly=Math.min(500,(S.ly||0)+st);else if(m==='down')S.ly=Math.max(0,(S.ly||0)-st);
+  else if(m==='left')mv(r,-st);else if(m==='right')mv(r,st);else if(m==='fwd')mv(f,st);else if(m==='back')mv(f,-st);
+  else if(m==='rot'){S.lieuRot=((S.lieuRot||0)+345)%360}else if(m==='wall'){$('lieuWall').onclick();return}
+  lieuUI();stage();clearTimeout(pad.t);pad.t=setTimeout(pushHist,600)});
 $('lieuRot').addEventListener('input',e=>{S.lieuRot=+e.target.value;$('vLR').textContent=S.lieuRot+'°';stage()});$('lieuRot').addEventListener('change',()=>pushHist());
 function lightUI(){$('lightBox').hidden=S.light==='none';$('swL').innerHTML=LIGHTS.map(([c,n])=>`<button style="background:${c}" data-c="${c}" title="${n}" aria-label="${n}" aria-pressed="${c===S.lcol}"></button>`).join('')}
 $('swL').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.lcol=b.dataset.c;lightUI();build(true)});
@@ -7187,15 +7224,15 @@ async function save(silent){if(!J)return;J.s=JSON.parse(JSON.stringify(S));J.upd
   J.price=quote().ht;await DB.put(J);const i=jobs.findIndex(x=>x.id===J.id);if(i<0)jobs.push(Object.assign({},J));else jobs[i]=Object.assign({},J);
   dirty=false;$('nSave').textContent='Enregistré';if(!silent)toast('Dossier enregistré')}
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));running=id==='sEd';
-  const ed=id==='sEd';['nUndo','nRedo','nSave','nExport'].forEach(b=>$(b).disabled=!ed);if(!ed)$('jobName').textContent='';$('nBack').hidden=!ed;if(ed&&history.state!=='ed')history.pushState('ed','');if(!ed&&history.state==='ed')history.replaceState(null,'')}
+  const ed=id==='sEd';['nUndo','nRedo','nSave','nExport'].forEach(b=>{$(b).disabled=!ed;$(b).hidden=!ed});if(!ed)$('jobName').textContent='';$('nBack').hidden=!ed;if(ed&&history.state!=='ed')history.pushState('ed','');if(!ed&&history.state==='ed')history.replaceState(null,'')}
 let filt='all';
 function home(){show('sHome');const q=($('search').value||'').toLowerCase();
   $('filters').innerHTML=[['all','Tous']].concat(STATUS.map(s=>[s[0],s[1]])).map(([k,n])=>`<button class="chip" data-k="${k}" aria-pressed="${filt===k}">${n}</button>`).join('');
   const list=jobs.filter(j=>(filt==='all'||j.status===filt)&&(!q||(j.client+' '+(j.s&&j.s.text)+' '+j.ref).toLowerCase().includes(q))).sort((a,b)=>(b.updated||0)-(a.updated||0));
   $('jobs').innerHTML=list.length?list.map(j=>{const st=STATUS.find(s=>s[0]===j.status)||STATUS[0];
-    return `<button class="job" data-id="${esc(j.id)}">${j.thumb&&j.thumb.startsWith('data:image/')?`<img src="${j.thumb}" alt="">`:'<div class="ph"></div>'}<div class="b"><strong>${esc(j.client||'Sans nom')}</strong><small>${esc(j.ref||'')} · ${esc((j.s&&j.s.text||'').replace(/\n/g,' ').slice(0,40))}</small><small>${j.price?eur(j.price)+' HT · ':''}${new Date(j.updated||j.created).toLocaleDateString('fr-FR')}</small><span class="st" style="background:${st[2]}22;color:${st[2]}">${st[1]}</span></div></button>`}).join('')
+    return `<button class="job" data-id="${esc(j.id)}"><span class="del jdel" data-del="${esc(j.id)}" role="button" aria-label="Supprimer ce dossier" title="Supprimer ce dossier (avec Annuler)">✕</span>${j.thumb&&j.thumb.startsWith('data:image/')?`<img src="${j.thumb}" alt="">`:'<div class="ph"></div>'}<div class="b"><strong>${esc(j.client||'Sans nom')}</strong><small>${esc(j.ref||'')} · ${esc((j.s&&j.s.text||'').replace(/\n/g,' ').slice(0,40))}</small><small>${j.price?eur(j.price)+' HT · ':''}${new Date(j.updated||j.created).toLocaleDateString('fr-FR')}</small><span class="st" style="background:${st[2]}22;color:${st[2]}">${st[1]}</span></div></button>`}).join('')
    :`<p class="empty">${jobs.length?'Aucun dossier ne correspond.':'Aucun dossier pour l’instant : touchez « Nouvelle demande » ou choisissez un modèle ci-dessus.'}</p>`}
-$('jobs').addEventListener('click',e=>{const b=e.target.closest('.job');if(!b)return;const j=jobs.find(x=>x.id===b.dataset.id);if(j)openJob(j)});
+$('jobs').addEventListener('click',async e=>{const x=e.target.closest('.jdel');if(x){e.preventDefault();e.stopPropagation();const id=x.dataset.del,gone=jobs.find(j=>j.id===id);if(!gone)return;try{await DB.del(id)}catch(_){}jobs=jobs.filter(j=>j.id!==id);home();undoBar('Dossier « '+(gone.client||gone.ref||'sans nom')+' » supprimé',async()=>{try{await DB.put(gone)}catch(_){}jobs.push(gone);home();toast('Dossier restauré')});return}const b=e.target.closest('.job');if(!b)return;const j=jobs.find(x=>x.id===b.dataset.id);if(j)openJob(j)});
 $('jobs').addEventListener('contextmenu',async e=>{const b=e.target.closest('.job');if(!b)return;e.preventDefault()});
 $('filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.k;home()});
 $('search').addEventListener('input',home);
@@ -7204,7 +7241,7 @@ $('tpls').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 $('hNew').onclick=()=>newJob();
 $('nHome').onclick=async()=>{if(J&&dirty)await save(true);J=null;home()};
 $('nSave').onclick=()=>save();
-$('nExport').onclick=()=>step(7);
+$('nExport').onclick=()=>{step(7);const p=$('p7')||document.querySelector('.panes');requestAnimationFrame(()=>{const st=$('steps');(st&&st.getBoundingClientRect().top>innerHeight*.6||st&&st.getBoundingClientRect().bottom<0?st:p).scrollIntoView({behavior:'smooth',block:'start'});p.classList.remove('flash');void p.offsetWidth;p.classList.add('flash')})};
 $('hBackup').onclick=async()=>{const fl={};for(const k of Object.keys(customFonts)){}dl('Sauvegarde Atelier Lettres 3D '+new Date().toISOString().slice(0,10)+'.json',new Blob([JSON.stringify({app:'atelier-lettres-3d',v:1,jobs,tarifs:T})],{type:'application/json'}))};
 $('hRestore').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(d.app!=='atelier-lettres-3d')throw 0;
   let n=0;for(const j of d.jobs||[]){if(j&&j.id){await DB.put(j);n++}}if(d.tarifs){T=Object.assign(JSON.parse(JSON.stringify(TDEF)),d.tarifs);await DB.set('tarifs',T)}jobs=await DB.all();home();toast(n+' dossier(s) restauré(s)')}catch(err){toast("Ce fichier n'est pas une sauvegarde de l'atelier")}});
@@ -7609,9 +7646,34 @@ $('vClient').addEventListener('change',e=>{const f=e.target.files[0];e.target.va
 $('askPhoto').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;loadClientPhoto(f,t=>{pendingPhoto=t;$('askPhotoLbl').firstChild.textContent='✓ Photo du client ajoutée ';toast('Photo enregistrée : écrivez la demande puis « Préparer les propositions », ou ouvrez un modèle')})});
 {const _oe=openEditor;openEditor=function(st){_oe(st);if(pendingPhoto){const t=pendingPhoto;pendingPhoto=null;$('askPhotoLbl').firstChild.textContent='📷 Photo du client';setTimeout(()=>useClientPhoto(t),60)}}}
 let pendingLogo=null;
+function xUI(){const a=$('vClientX'),b=$('vLogoX');if(a)a.hidden=S.decor!=='photo';if(b)b.hidden=!S.logo}
+$('vClientX').onclick=()=>{const old=S.decor,tex=photoTex;S.decor='studio';ui();stage();pushHist();xUI();undoBar('Photo du client retirée',()=>{photoTex=tex;S.decor=old;ui();stage();pushHist();xUI()})};
+$('vLogoX').onclick=()=>{const old=S.logo,oh=S.logoH,op=S.logoPos;S.logo=null;if(S.logoPos==='alone')S.logoPos='left';logoUI();build();pushHist();xUI();undoBar('Logo retiré',()=>{S.logo=old;S.logoH=oh;S.logoPos=op;logoUI();build();pushHist();xUI()})};
+setInterval(()=>{if(running)xUI()},700);
+// ✕ sur l'accueil pour annuler la photo / le logo en attente
+{const mk=(lbl,fn)=>{const x=document.createElement('button');x.type='button';x.className='ax';x.textContent='✕';x.title='Retirer';x.hidden=true;$(lbl).after(x);x.onclick=fn;return x};
+ const px=mk('askPhotoLbl',()=>{pendingPhoto=null;$('askPhotoLbl').firstChild.textContent='📷 Photo du client';px.hidden=true;toast('Photo retirée')});
+ const lx=mk('askLogoLbl',()=>{pendingLogo=null;$('askLogoLbl').firstChild.textContent='🏷️ Logo du client';lx.hidden=true;toast('Logo retiré')});
+ setInterval(()=>{px.hidden=!pendingPhoto;lx.hidden=!pendingLogo},400)}
 $('vLogo').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';applyLogo(f)});
 $('askLogo').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;pendingLogo=f;$('askLogoLbl').firstChild.textContent='✓ Logo ajouté ';toast('Logo enregistré : il sera posé sur le modèle que vous ouvrez')});
 {const _oe2=openEditor;openEditor=function(st){_oe2(st);if(pendingLogo){const f=pendingLogo;pendingLogo=null;$('askLogoLbl').firstChild.textContent='🏷️ Logo du client';setTimeout(()=>applyLogo(f),120)}}}
+
+/* bulles d'aide : survol à la souris, appui long au doigt */
+const TIPS={"#nHome": "Revenir à l'accueil", "#nBack": "Revenir à la liste des dossiers clients", "#nUndo": "Annuler la dernière modification", "#nRedo": "Refaire la modification annulée", "#nSave": "Enregistrer le dossier sur cet appareil", "#nExport": "Devis, BAT PDF et fichiers de découpe à télécharger", "#askMic": "Dicter la demande à voix haute", "#askPhotoLbl": "Ajouter la photo de l'emplacement envoyée par le client : les lettres seront posées dessus", "#askLogoLbl": "Ajouter le logo du client (JPG, PNG, SVG ou PDF) : il sera mis en 3D", "#askGo": "Créer 3 propositions en 3D à partir de la demande", "#askPresent": "Montrer les propositions ★ au client, en plein écran", "#askBoard": "Créer un PDF avec les propositions ★, à envoyer au client", "#askMore": "Ajouter 3 nouvelles idées sans effacer les autres", "#hNew": "Créer un dossier en remplissant les étapes une par une", "#hTarifs": "Voir et modifier vos prix", "#hHelp": "Petit guide de l'appli", "#search": "Chercher un dossier par nom de client", "#hBackup": "Enregistrer une copie de tous les dossiers (à garder en sécurité)", "#vFit": "Remettre la pièce au centre de la vue", "#vFront": "Voir la pièce bien de face", "#vHuman": "Ajouter une personne de 1,75 m pour montrer la taille", "#vNight": "Voir la pièce de nuit (utile avec les LED)", "#vRot": "Faire tourner la pièce toute seule", "#vClientLbl": "Mettre la photo du client en fond, pour placer les lettres dessus", "#vLogoLbl": "Ajouter le logo du client sur la pièce", "#vAI": "Préparer une image très réaliste", "#vPhoto": "Enregistrer une belle image de la vue", "#vPresent": "Montrer cette proposition au client, en plein écran", "#cmdIn": "Écrivez un changement simple : « plus grand », « en rouge », « sur socle noir »…", "#surprise": "4 idées de finitions au hasard", "#multi": "Chaque ligne de texte a sa propre couleur", "#night": "Montrer la lumière du soir", "#lieuRot": "Faire tourner le décor autour de la pièce", "#lieuY": "Monter la pièce, par exemple pour la mettre sur un mur", "#lieuX": "Déplacer la pièce vers la gauche ou la droite", "#lieuZ": "Avancer ou reculer la pièce dans le lieu", "#lieuWall": "Monter la pièce à 1,50 m, comme sur un mur", "#lieuFloor": "Reposer la pièce par terre", "#logoDel": "Enlever le logo de la pièce", "#logoOrig": "Garder les couleurs du logo au lieu de la couleur des lettres", "#openTarifs": "Modifier vos prix et les formats de plaque", "#eAll": "Télécharger tout le dossier d'un coup", "#pChoose": "Le client choisit celle-ci : le dossier est créé", "#pClose": "Fermer la présentation", "#pPhoto": "Enregistrer une belle image", "#pNight": "Voir de nuit", "#placePad [data-m=up]": "Monter la pièce de 10 cm", "#placePad [data-m=down]": "Descendre la pièce de 10 cm", "#placePad [data-m=left]": "Déplacer vers la gauche", "#placePad [data-m=right]": "Déplacer vers la droite", "#placePad [data-m=fwd]": "Rapprocher la pièce", "#placePad [data-m=back]": "Éloigner la pièce", "#placePad [data-m=rot]": "Tourner le décor de 15°", "#placePad [data-m=wall]": "Monter la pièce à 1,50 m (sur un mur)", "#steps [data-s=\"1\"]": "Le client : nom, contact, date de pose", "#steps [data-s=\"2\"]": "Le texte et la police", "#steps [data-s=\"3\"]": "La taille et l'épaisseur", "#steps [data-s=\"4\"]": "Les couleurs et finitions", "#steps [data-s=\"5\"]": "La fixation et le décor", "#steps [data-s=\"6\"]": "Le prix", "#steps [data-s=\"7\"]": "Les fichiers : BAT, découpe, images", ".prop .del": "Supprimer cette proposition", ".prop .pick": "★ = à montrer au client et à mettre dans la plaquette", ".prop": "Ouvrir cette proposition pour la modifier"};
+(function(){const bub=document.createElement('div');bub.id='tipBub';bub.setAttribute('role','tooltip');document.body.append(bub);let tm=0,cur=null,lp=0,eatClick=false;
+  const tipOf=el=>{for(let e=el;e&&e!==document.body;e=e.parentElement){if(e.dataset&&e.dataset.tip)return[e,e.dataset.tip];if(e.title){e.dataset.tip=e.title;e.removeAttribute('title');return[e,e.dataset.tip]}for(const k in TIPS){try{if(e.matches&&e.matches(k))return[e,TIPS[k]]}catch(_){}}}return null};
+  const show=(el,t)=>{bub.textContent=t;bub.classList.add('on');const r=el.getBoundingClientRect(),bw=bub.offsetWidth,bh=bub.offsetHeight;let x=r.left+r.width/2-bw/2,y=r.top-bh-10,below=false;if(y<6){y=r.bottom+10;below=true}x=Math.max(6,Math.min(innerWidth-bw-6,x));bub.style.left=x+'px';bub.style.top=y+'px';bub.classList.toggle('below',below);bub.style.setProperty('--ax',(r.left+r.width/2-x)+'px');cur=el};
+  const hide=()=>{clearTimeout(tm);bub.classList.remove('on');cur=null};
+  document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const f=tipOf(e.target);if(!f){hide();return}if(f[0]===cur)return;clearTimeout(tm);tm=setTimeout(()=>show(f[0],f[1]),cur?60:380)});
+  document.addEventListener('pointerout',e=>{if(e.pointerType==='mouse'&&cur&&!cur.contains(e.relatedTarget))hide()});
+  document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){hide();return}const f=tipOf(e.target);clearTimeout(lp);if(!f)return;lp=setTimeout(()=>{show(f[0],f[1]);eatClick=true;try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}clearTimeout(tm);tm=setTimeout(hide,2600)},480)},{passive:true});
+  ['pointerup','pointercancel','pointermove'].forEach(t=>document.addEventListener(t,e=>{if(t==='pointermove'&&e.pointerType==='mouse')return;if(t!=='pointermove'||Math.abs(e.movementX)+Math.abs(e.movementY)>6)clearTimeout(lp)},{passive:true}));
+  document.addEventListener('click',e=>{if(eatClick){eatClick=false;e.preventDefault();e.stopPropagation()}},true);
+  document.addEventListener('contextmenu',e=>{if(eatClick)e.preventDefault()});
+  addEventListener('scroll',hide,true);
+  if(matchMedia('(pointer:coarse)').matches&&!localStorage.getItem('tipHint')){setTimeout(()=>{try{toast('Astuce : restez appuyé sur un bouton pour savoir à quoi il sert')}catch(_){}localStorage.setItem('tipHint','1')},2500)}
+})();
 function undoBar(msg,fn){let b=$('undoBar');if(!b){b=document.createElement('div');b.id='undoBar';document.body.append(b)}b.innerHTML='<span></span><button type="button">Annuler</button>';b.firstChild.textContent=msg;b.classList.add('on');clearTimeout(b.t);b.t=setTimeout(()=>b.classList.remove('on'),10000);b.querySelector('button').onclick=()=>{b.classList.remove('on');fn()}}
 $('nBack').onclick=()=>$('nHome').onclick();
 window.addEventListener('popstate',()=>{if($('sEd').classList.contains('on'))$('nHome').onclick()});
