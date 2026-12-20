@@ -316,7 +316,7 @@ input[type=range]{width:100%;accent-color:var(--acc);min-height:30px}
       <h3>Finition de la face</h3>
       <div class="fins" id="fins"></div>
       <div id="colBox"><h3 id="colTitle">Couleur</h3><div class="sw" id="swF"></div><p class="note">Toutes les teintes RAL ou Pantone : choisissez la plus proche ou utilisez le carré pour une couleur exacte.</p></div>
-      <label class="file" id="printLbl" hidden>Choisir le visuel à imprimer sur la face (photo, dégradé…)<input type="file" id="printFile" accept="image/*"></label>
+      <label class="file" id="printLbl" hidden><b>Charger le visuel du client</b> à imprimer sur la face (photo, dégradé, logo couleur…)<input type="file" id="printFile" accept="image/*"></label>
       <h3>Chants (côtés)</h3>
       <div class="seg" id="sideMode"><button data-v="same">Comme la face</button><button data-v="paint">Peints</button><button data-v="brut">Blanc brut</button></div>
       <div id="sideBox" hidden><div class="sw" id="swS"></div></div>
@@ -339,7 +339,7 @@ input[type=range]{width:100%;accent-color:var(--acc);min-height:30px}
       <h3>Mise en situation</h3>
       <div class="decors" id="decor"></div>
       <label class="chk"><input type="checkbox" id="night"> Ambiance de soirée (montre la lumière)</label>
-      <label class="file" id="photoLbl" hidden>Choisir une photo du lieu (vitrine, salle, stand)<input type="file" id="photoFile" accept="image/*"></label>
+      <label class="file" id="photoLbl" hidden><b>Charger une photo du lieu</b> (vitrine, salle, stand)<input type="file" id="photoFile" accept="image/*"></label>
       <button class="btn next" data-next="6">Étape suivante : le devis →</button>
     </div>
 
@@ -6349,7 +6349,8 @@ const FSW={brut:()=>'radial-gradient(circle at 30% 30%,#fff,#e9e9e4)',mat:c=>c,s
 function finsUI(){const groups=[...new Set(FACES.map(f=>f[2]))];$('fins').innerHTML=groups.map(g=>`<span class="gh">${esc(g)}</span>`+FACES.filter(f=>f[2]===g).map(f=>`<button data-k="${f[0]}" aria-pressed="${S.finish===f[0]}"><i style="background:${FSW[f[0]](f[3]?S.face:'#ccc')}"></i>${esc(f[1])}</button>`).join('')).join('');colUI()}
 $('fins').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k,F=FACE[k];S.finish=k;
   if(F.paint===2&&!METALS.some(m=>m[0]===S.face))S.face=METALS[0][0];if(k==='fluo'&&!FLUO.includes(S.face))S.face=FLUO[0];if(F.paint&&S.sideMode==='same')S.side=S.face;
-  if(k==='print'&&!printTex)$('printFile').click();finsUI();build(true)});
+  if(k==='print'&&!printTex){printTex=demoPrint();toast('Visuel d’exemple appliqué : chargez celui du client juste en dessous')}finsUI();build(true)});
+function demoPrint(){const c=document.createElement('canvas');c.width=1024;c.height=512;const g=c.getContext('2d');const gr=g.createLinearGradient(0,0,1024,512);gr.addColorStop(0,'#ff5f6d');gr.addColorStop(.35,'#ffc371');gr.addColorStop(.65,'#2bc0e4');gr.addColorStop(1,'#6a3093');g.fillStyle=gr;g.fillRect(0,0,1024,512);for(let i=0;i<60;i++){g.fillStyle=`rgba(255,255,255,${Math.random()*.25})`;g.beginPath();g.arc(Math.random()*1024,Math.random()*512,10+Math.random()*60,0,7);g.fill()}const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t}
 function colUI(){const F=FACE[S.finish]||FACE.satin;$('colBox').hidden=!F.paint;$('printLbl').hidden=S.finish!=='print';if(!F.paint)return;
   const list=F.paint===2?METALS:(S.finish==='fluo'?FLUO.map(c=>[c,'Fluo']):COLS.map(c=>[c,c]));$('colTitle').textContent=F.paint===2?'Teinte du métal':'Couleur';
   $('swF').innerHTML=list.map(([c,n])=>`<button style="background:${F.paint===2?FSW.metal(c):c}" data-c="${c}" aria-label="${esc(n)}" title="${esc(n)}" aria-pressed="${c===S.face}"></button>`).join('')+(F.paint===1?`<input type="color" value="${S.face}" aria-label="Couleur exacte (RAL, Pantone)">`:'')}
@@ -6362,7 +6363,7 @@ $('fix').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(S.base==='mural'&&!['blanc','brique','beton','stand','photo'].includes(S.decor))S.decor='blanc';fixUI();baseUI();ui();build()});
 const DEC=[['studio','Studio','linear-gradient(#f5f7fa,#d4d9e1)'],['blanc','Salon chic','linear-gradient(#f3efe8 60%,#b98c5c 60%)'],['beton','Hall','linear-gradient(#a3a19c 62%,#6f6e6b 62%)'],['brique','Façade','linear-gradient(#b0553d 55%,#1c1f24 55%,#1c1f24 80%,#8d8b86 80%)'],['stand','Stand salon','linear-gradient(#f5f5f3 55%,#3d4452 55%)'],['bois','Réception','radial-gradient(#ffc06a 1.5px,transparent 2px) 0 0/9px 9px,linear-gradient(#3a2c25 62%,#a8784a 62%)'],['photo','Ma photo','linear-gradient(135deg,#ccd,#99a)']];
 $('decor').innerHTML=DEC.map(d=>`<button data-v="${d[0]}"><i style="background:${d[2]}"></i><span>${d[1]}</span></button>`).join('');
-seg('decor','decor',()=>{$('photoLbl').hidden=S.decor!=='photo';if(S.decor==='photo'&&!photoTex)$('photoFile').click();stage();pushHist()});
+seg('decor','decor',()=>{$('photoLbl').hidden=S.decor!=='photo';if(S.decor==='photo'&&!photoTex)toast('Chargez une photo du lieu juste en dessous');stage();pushHist()});
 function lightUI(){$('lightBox').hidden=S.light==='none';$('swL').innerHTML=LIGHTS.map(([c,n])=>`<button style="background:${c}" data-c="${c}" title="${n}" aria-label="${n}" aria-pressed="${c===S.lcol}"></button>`).join('')}
 $('swL').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.lcol=b.dataset.c;lightUI();build(true)});
 function setNight(v){S.night=v;$('night').checked=v;$('vNight').setAttribute('aria-pressed',String(v));$('vNight').textContent=v?'Jour':'Soir';build(true)}
