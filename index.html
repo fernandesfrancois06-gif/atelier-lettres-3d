@@ -7085,7 +7085,14 @@ function facadeSync(){const f=S.decor==='lieu'&&S.facade&&FAC.find(x=>x[0]===S.f
   const mural=S.base==='mural',bx=box.isEmpty()?new THREE.Box3(new THREE.Vector3(-60,0,-5),new THREE.Vector3(60,40,5)):box,c=bx.getCenter(new THREE.Vector3()),W=bx.max.x-bx.min.x,top=bx.max.y+(S.ly||0);
   facG.position.set(c.x,-(S.ly||0),mural?bx.min.z-.4:bx.min.z-180);
   const key=[f[0],Math.round(W/20),Math.round(top/20),mural,!!S.night,Math.round(S.stand||0),!!(FACINT[f[4]]&&FACINT[f[4]].image)].join('|');if(key===facKey)return;facKey=key;clearGroup(facG);buildFacade(f,W,top,mural)}
-{const _fit=fit;fit=function(){if(S.decor==='lieu'&&S.facade&&!box.isEmpty()){facCam();return}return _fit.apply(this,arguments)}}
+{const _fit=fit;fit=function(mode){if(S.decor==='lieu'&&S.facade&&!box.isEmpty()){facCam();return}
+  /* VUE DE FACE (2026-12) : dans un lieu réel ou sur photo, l'enseigne est toujours présentée de face */
+  if((S.decor==='lieu'||S.decor==='photo')&&mode!==1)mode='front';return _fit.call(this,mode)}}
+function faceView(){if(ctl.autoRotate){ctl.autoRotate=false;const r=$('vRot');if(r)r.setAttribute('aria-pressed','false')}fit('front')}
+$('lieux').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&(b.dataset.l||b.dataset.f))setTimeout(faceView,90)});
+$('decor').addEventListener('click',e=>{if(e.target.closest('button'))setTimeout(faceView,90)});
+{const _st3=stage;stage=function(){const r=_st3.apply(this,arguments);const lim=(S.decor==='lieu'||S.decor==='photo')?Math.PI*.25:Infinity;ctl.minAzimuthAngle=-lim;ctl.maxAzimuthAngle=lim;return r}}
+{const _al=applyLogo;applyLogo=async function(){const r=await _al.apply(this,arguments);setTimeout(faceView,120);return r}}
 {const _st=stage;stage=function(){const r=_st.apply(this,arguments);facadeSync();return r}}
 function useFacade(id){const f=FAC.find(x=>x[0]===id);if(!f)return;S.decor='lieu';S.facade=id;S.lieu=f[3];S.lieuRot=(LIEUX.find(l=>l[0]===f[3])||[])[5]||0;S.lx=S.lz=0;
   const bx=box.isEmpty()?null:box;S.ly=S.base==='mural'&&bx?Math.max(0,Math.round(300-bx.min.y)):0;facKey=''}
