@@ -298,6 +298,50 @@ input[type=range]{accent-color:var(--ink)}
 .fixl button:hover{border-color:#c9ced6}
 .fixl button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
 
+/* ===== Couleurs pro (2026-12) ===== */
+:root{--acc:#4f46e5;--acc2:#7c3aed;--pink:#db2777;--teal:#0d9488;--orange:#ea580c;--grad:linear-gradient(135deg,#4f46e5 0%,#7c3aed 55%,#db2777 100%)}
+.top{border-bottom:0;box-shadow:0 1px 0 var(--line)}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:3px;background:var(--grad)}
+.top{position:sticky}
+.brand i{background:var(--grad);color:#fff;box-shadow:0 2px 8px rgba(124,58,237,.35)}
+.tb.w{background:var(--grad);border-color:transparent;color:#fff}
+.ask{background:linear-gradient(160deg,light-dark(#f5f3ff,#1a1630) 0%,light-dark(#ffffff,#0e1014) 45%,light-dark(#fdf2f8,#22121c) 100%);border-color:light-dark(#e6e1fb,#2c2547)}
+.ask h1{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.askbox{background:var(--bg)}
+.askbox:focus-within{border-color:var(--acc);box-shadow:0 0 0 4px rgba(79,70,229,.14)}
+.big{background:var(--grad);color:#fff;border:0;box-shadow:0 4px 14px rgba(124,58,237,.3)}
+.big:hover{filter:brightness(1.06)}
+.big.ghost{box-shadow:var(--sh)}
+.photo-cta{background:light-dark(#ecfdf5,#0f2a26)!important;color:var(--teal)!important;border:1.5px solid light-dark(#99e6d4,#1f5c52)!important;font-weight:650}
+.logo-cta{display:inline-flex;align-items:center;cursor:pointer;margin-right:8px;background:light-dark(#fff7ed,#2d1a0e)!important;color:var(--orange)!important;border:1.5px solid light-dark(#fdc28f,#6b3a17)!important;font-weight:650}
+.vt .vbtn{background:var(--teal);color:#fff}
+.vt .vbtn.vlogo{background:var(--orange);color:#fff}
+.ex-chips button{background:light-dark(#eef2ff,#1c1f3a);color:light-dark(#4338ca,#a5b4fc);border-color:light-dark(#dfe3fb,#2b2f55)}
+.ex-chips button:nth-child(3n+2){background:light-dark(#fdf2f8,#2a1422);color:light-dark(#be185d,#f9a8d4);border-color:light-dark(#fbd5e7,#4a2038)}
+.ex-chips button:nth-child(3n){background:light-dark(#ecfdf5,#0f2a26);color:light-dark(#0f766e,#5eead4);border-color:light-dark(#c6f0e4,#1f4c44)}
+.sec-h h2::before{content:"";display:inline-block;width:4px;height:18px;border-radius:2px;background:var(--grad);margin-right:9px;vertical-align:-3px}
+.tpl button:hover,.job:hover,.prop:hover{border-color:light-dark(#c7c2f7,#3d3870);box-shadow:0 6px 18px rgba(79,70,229,.12)}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.vt .pr,.pr{background:var(--grad);border-color:transparent}
+.cmd button{background:var(--grad);color:#fff}
+.btn{background:var(--acc);color:#fff}
+.btn.g{background:var(--bg);color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.vt button[aria-pressed=true]{background:var(--acc);color:#fff}
+.decors button[aria-pressed=true],.sizes button[aria-pressed=true],.fonts button[aria-pressed=true],.fins button[aria-pressed=true],.lieux button[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px rgba(79,70,229,.35)}
+input[type=range],.chk input,input[type=checkbox]{accent-color:var(--acc)}
+.sw button[aria-pressed=true]{outline-color:var(--acc)}
+.price{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pane h3{color:var(--acc)}
+.file:hover{border-color:var(--acc)}
+/* étapes colorées */
+.steps button:nth-child(1){--c:#4f46e5}.steps button:nth-child(2){--c:#7c3aed}.steps button:nth-child(3){--c:#db2777}.steps button:nth-child(4){--c:#ea580c}.steps button:nth-child(5){--c:#ca8a04}.steps button:nth-child(6){--c:#16a34a}.steps button:nth-child(7){--c:#0891b2}
+.steps button em{background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c)}
+.steps button:hover{color:var(--c)}
+.steps button[aria-selected=true]{color:var(--c);border-color:var(--c)}
+.steps button[aria-selected=true] em{background:var(--c);color:#fff}
+#toast{background:#1e1b4b;color:#fff}
+
 </style>
 </head>
 <body>
@@ -324,7 +368,7 @@ input[type=range]{accent-color:var(--ink)}
       <div class="askbar">
         <button class="mic" id="askMic" hidden aria-label="Dicter la demande">🎤 Dicter</button>
         <span class="sp"></span>
-        <label class="big ghost photo-cta" id="askPhotoLbl" title="La photo de l'emplacement envoyée par le client">📷 Photo du client<input type="file" id="askPhoto" accept="image/*" hidden></label><button class="big" id="askGo">Préparer les propositions</button>
+        <label class="big ghost photo-cta" id="askPhotoLbl" title="La photo de l'emplacement envoyée par le client">📷 Photo du client<input type="file" id="askPhoto" accept="image/*" hidden></label><label class="big ghost logo-cta" id="askLogoLbl" title="Le logo envoyé par le client (JPG, PNG, SVG ou PDF)">🏷️ Logo du client<input type="file" id="askLogo" accept=".svg,image/svg+xml,image/png,image/jpeg,.jpg,.jpeg,.png,.pdf,application/pdf" hidden></label><button class="big" id="askGo">Préparer les propositions</button>
       </div>
     </div>
     <div class="ex-chips" id="askEx"></div>
@@ -353,7 +397,7 @@ input[type=range]{accent-color:var(--ink)}
  <div class="ed">
   <div id="view">
     <div class="vt">
-      <button id="vFit">Recentrer</button><button id="vFront">Face</button><button id="vHuman" aria-pressed="false">Silhouette 1,75 m</button><button id="vNight" aria-pressed="false">Soir</button><button id="vRot" aria-pressed="false">Rotation</button><label class="vbtn" id="vClientLbl">📷 Photo du client<input type="file" id="vClient" accept="image/*" hidden></label><span class="sp"></span><button id="vAI" class="ai">✨ Photo réaliste</button><button id="vPhoto">Photo HD</button><button id="vPresent" class="pr">▶ Présenter au client</button>
+      <button id="vFit">Recentrer</button><button id="vFront">Face</button><button id="vHuman" aria-pressed="false">Silhouette 1,75 m</button><button id="vNight" aria-pressed="false">Soir</button><button id="vRot" aria-pressed="false">Rotation</button><label class="vbtn" id="vClientLbl">📷 Photo du client<input type="file" id="vClient" accept="image/*" hidden></label><label class="vbtn vlogo" id="vLogoLbl">🏷️ Logo du client<input type="file" id="vLogo" accept=".svg,image/svg+xml,image/png,image/jpeg,.jpg,.jpeg,.png,.pdf,application/pdf" hidden></label><span class="sp"></span><button id="vAI" class="ai">✨ Photo réaliste</button><button id="vPhoto">Photo HD</button><button id="vPresent" class="pr">▶ Présenter au client</button>
     </div>
     <div id="dims"></div>
   </div>
@@ -7099,11 +7143,12 @@ async function traceImage(f){const c=await logoCanvas(f);const g=c.getContext('2
   const svg=ImageTracer.imagedataToSVG(id,{numberofcolors:5,colorsampling:2,mincolorratio:.01,ltres:.6,qtres:.6,pathomit:Math.max(12,(W*H)/40000|0),rightangleenhance:true,blurradius:0,strokewidth:0,linefilter:true,roundcoords:2,viewbox:true,desc:false});
   const doc=new DOMParser().parseFromString(svg,'image/svg+xml');doc.querySelectorAll('path').forEach(p=>{const m=(p.getAttribute('fill')||'').match(/\d+/g);const op=+(p.getAttribute('opacity')||p.getAttribute('fill-opacity')||1);if(!m||op<.5){p.remove();return}const dd=Math.hypot(m[0]-bgW[0],m[1]-bgW[1],m[2]-bgW[2]);if(dd<60)p.remove()});
   return new XMLSerializer().serializeToString(doc)}
-$('logoFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let t;const old=S.logo,oldH=S.logoH;
+async function applyLogo(f){if(!f)return;let t;const old=S.logo,oldH=S.logoH;
   if(/svg/.test(f.type)||/\.svg$/i.test(f.name))t=await f.text();
   else{busy(true);await new Promise(r=>setTimeout(r,30));try{t=await traceImage(f)}catch(err){busy(false);toast(err&&err.message==='vide'?"Le logo semble vide : utilisez un fichier avec le logo sur fond uni":/pdf/i.test(f.name)?"Ce PDF n'a pas pu être lu : essayez le logo en JPG, PNG ou SVG":"Cette image n'a pas pu être redessinée : essayez un PNG ou un SVG");return}busy(false)}
   try{if(!logoContours(t).length)throw 0;S.logo=t;if(!S.logoH)S.logoH=S.h*1.4;logoUI();build();toast(/svg/i.test(f.name)?'Logo ajouté':'Logo ajouté et redessiné en contour de découpe : vérifiez-le avant le BAT')}
-  catch(err){S.logo=old;S.logoH=oldH;logoUI();try{build()}catch(e2){}toast("Ce logo n'a pas de formes exploitables : essayez une version plus nette (PNG, SVG ou PDF)")}});
+  catch(err){S.logo=old;S.logoH=oldH;logoUI();try{build()}catch(e2){}toast("Ce logo n'a pas de formes exploitables : essayez une version plus nette (PNG, SVG ou PDF)")}}
+$('logoFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';applyLogo(f)});
 $('logoDel').onclick=()=>{S.logo=null;if(S.logoPos==='alone')S.logoPos='left';logoUI();build()};
 function logoUI(){$('logoOpts').hidden=!S.logo;$('logoOpts').style.display=S.logo?'flex':'none';$('logoOrig').checked=!!S.logoOrig}
 $('photoFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const url=URL.createObjectURL(f);new THREE.TextureLoader().load(url,t=>{t.encoding=THREE.sRGBEncoding;photoTex=t;stage()})});
@@ -7544,6 +7589,10 @@ function useClientPhoto(t){photoTex=t;S.decor='photo';ui();stage();pushHist();to
 $('vClient').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)loadClientPhoto(f,useClientPhoto)});
 $('askPhoto').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;loadClientPhoto(f,t=>{pendingPhoto=t;$('askPhotoLbl').firstChild.textContent='✓ Photo du client ajoutée ';toast('Photo enregistrée : écrivez la demande puis « Préparer les propositions », ou ouvrez un modèle')})});
 {const _oe=openEditor;openEditor=function(st){_oe(st);if(pendingPhoto){const t=pendingPhoto;pendingPhoto=null;$('askPhotoLbl').firstChild.textContent='📷 Photo du client';setTimeout(()=>useClientPhoto(t),60)}}}
+let pendingLogo=null;
+$('vLogo').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';applyLogo(f)});
+$('askLogo').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;pendingLogo=f;$('askLogoLbl').firstChild.textContent='✓ Logo ajouté ';toast('Logo enregistré : il sera posé sur le modèle que vous ouvrez')});
+{const _oe2=openEditor;openEditor=function(st){_oe2(st);if(pendingLogo){const f=pendingLogo;pendingLogo=null;$('askLogoLbl').firstChild.textContent='🏷️ Logo du client';setTimeout(()=>applyLogo(f),120)}}}
 function undoBar(msg,fn){let b=$('undoBar');if(!b){b=document.createElement('div');b.id='undoBar';document.body.append(b)}b.innerHTML='<span></span><button type="button">Annuler</button>';b.firstChild.textContent=msg;b.classList.add('on');clearTimeout(b.t);b.t=setTimeout(()=>b.classList.remove('on'),10000);b.querySelector('button').onclick=()=>{b.classList.remove('on');fn()}}
 $('nBack').onclick=()=>$('nHome').onclick();
 window.addEventListener('popstate',()=>{if($('sEd').classList.contains('on'))$('nHome').onclick()});
