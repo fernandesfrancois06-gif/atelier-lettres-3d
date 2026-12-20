@@ -299,6 +299,11 @@ input[type=range]{accent-color:var(--ink)}
 .fixl button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
 
 .more-cta{background:linear-gradient(135deg,#0d9488,#4f46e5)!important;color:#fff!important;border:0!important;font-weight:650}
+.prop .pick{display:inline-block;margin-top:8px;padding:4px 10px;border-radius:99px;font-size:12.5px;font-weight:650;border:1.5px solid var(--line);color:var(--mute);cursor:pointer}
+.prop .pick.on{background:#fef3c7;border-color:#f59e0b;color:#92400e}
+.prop{position:relative}
+.prop .del{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;background:rgba(17,19,24,.72);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer;backdrop-filter:blur(6px)}
+.prop .del:hover{background:#d92d20}
 /* ===== Couleurs pro (2026-12) ===== */
 :root{--acc:#4f46e5;--acc2:#7c3aed;--pink:#db2777;--teal:#0d9488;--orange:#ea580c;--grad:linear-gradient(135deg,#4f46e5 0%,#7c3aed 55%,#db2777 100%)}
 .top{border-bottom:0;box-shadow:0 1px 0 var(--line)}
@@ -7463,21 +7468,25 @@ let lastAsk=null,lastVars=[],seed=0;
 function describe(v){const fn=(FONTS.find(f=>f[0]===v.font)||[0,'Police client'])[1];return fn+' · '+FACE[v.finish].n+' · '+(FIXN[v.fix]||BASEN[v.base])+(v.light&&v.light!=='none'?' · LED':'')}
 const MORE_RE=/^\s*(?:donne[- ]moi\s+|encore\s+|propose[- ]moi\s+)?(?:\d+|trois|deux|quelques)?\s*(?:autres?|nouvelles?|d.autres|plus\s+d.)\s*(?:\d+\s*)?(?:idees?|idées?|propositions?|variantes?|modeles?|modèles?|choix)\s*[.!?]*\s*$/i;
 let lastRaw='';
+let letN=0;
+function drawProps(){
+    lastVars.forEach((v,i)=>v.__idx=i);const R2=lastVars.map(v=>({img:v.__img,price:v.__price,w:v.__w,h:v.__h}));const L=lastVars.map(v=>v.__L);
+    $('askProps').innerHTML=R2.map((r,i)=>`<button class="prop" data-i="${i}"><img src="${r.img}" alt="Proposition ${L[i]}"><div><strong>Proposition ${L[i]}</strong><small>${esc(describe(lastVars[i]))}</small><small>${fmt(r.w)} × ${fmt(r.h)}</small><span class="del" data-k="${i}" role="button" aria-label="Supprimer cette proposition" title="Supprimer">✕</span><span class="pp">${eur(r.price)} HT</span><span class="pick${lastVars[i].__sel?' on':''}" data-k="${i}" role="checkbox" aria-checked="${!!lastVars[i].__sel}">${lastVars[i].__sel?'★ Pour le client':'☆ Pour le client'}</span></div></button>`).join('')+(lastVars.length>3?`<p class="note" style="grid-column:1/-1;margin:0">${lastVars.length} propositions gardées. ✕ pour supprimer celles que vous ne gardez pas. ★ = va dans la présentation et la plaquette PDF.</p>`:'');
+  if(!lastVars.length)$('askOut').hidden=true}
 async function runAsk(more){let raw=$('askText').value.trim();if(MORE_RE.test(raw)){if(lastRaw){$('askText').value=lastRaw;raw=lastRaw;more=true}else{toast('Écrivez d’abord la demande du client, puis « 3 autres idées »');return}}if(!raw){toast('Décrivez d’abord la demande du client');$('askText').focus();return}
   busy(true);await new Promise(r=>setTimeout(r,40));
   try{if(!more||!lastAsk||raw!==lastRaw){lastAsk=parseRequest(raw);seed=0;lastRaw=raw}else seed+=3;
-    const p=lastAsk;lastVars=variants(p,seed);if(p.width)lastVars.forEach(v=>fitWidth(v,p.width));
+    const p=lastAsk;const NV=variants(p,seed);if(p.width)NV.forEach(v=>fitWidth(v,p.width));const R0=NV.map(render);NV.forEach((v,i)=>{v.__img=R0[i].img;v.__price=R0[i].price;v.__w=R0[i].w;v.__h=R0[i].h;v.__sel=true});lastVars=seed?lastVars.concat(NV):NV;if(!seed)letN=0;NV.forEach(v=>{v.__L=PLET[letN]||String(letN+1);letN++});
     $('askChips').innerHTML=p.got.map(g=>`<span>✓ ${esc(g)}</span>`).join('')+p.chose.map(g=>`<span class="ch">• ${esc(g)}</span>`).join('');
-    const L=['A','B','C'];const R2=lastVars.map(render);
-    $('askProps').innerHTML=R2.map((r,i)=>`<button class="prop" data-i="${i}"><img src="${r.img}" alt="Proposition ${L[i]}"><div><strong>Proposition ${L[i]}</strong><small>${esc(describe(lastVars[i]))}</small><small>${fmt(r.w)} × ${fmt(r.h)}</small><span class="pp">${eur(r.price)} HT</span></div></button>`).join('');
-    lastVars.forEach((v,i)=>v.__img=R2[i].img);
+    drawProps();
     $('askOut').hidden=false;$('askOut').scrollIntoView({behavior:'smooth',block:'start'});if(seed)toast('3 nouvelles idées (série '+(seed/3+1)+')')}
   catch(e){console.error(e);toast('Je n’ai pas réussi à préparer les propositions')}finally{busy(false)}}
-function pickVariant(i,status){const v=JSON.parse(JSON.stringify(lastVars[i]));delete v.__img;const p=lastAsk;
+function pickVariant(i,status){const v=JSON.parse(JSON.stringify(lastVars[i]));['__img','__L','__idx','__sel','__price','__w','__h'].forEach(k=>delete v[k]);const p=lastAsk;
   J={id:uid(),ref:nextRef(),client:'',contact:'',tel:'',mail:'',due:'',notes:'',status:status||'devis',created:Date.now()};Object.assign(J,p.j);
   S=v;hist.length=0;hi=-1;openEditor(2);dirty=true;setTimeout(()=>{save(true);celebrate();toast('Dossier '+J.ref+' créé · touchez « Fichiers » quand c’est prêt')},600)}
 function renderV(v,mode,w,h,o){const keep=S,kh=human.visible;S=JSON.parse(JSON.stringify(v));delete S.__img;if(o&&o.night!=null)S.night=o.night;histLock=true;build(true);human.visible=!!(o&&o.human);stage();cam.aspect=w/h;fit(mode||'thumb');const img=photo(w,h,'image/jpeg',.9);const r={img,price:quote().ht,w:stats.W,h:stats.H};S=keep;human.visible=kh;histLock=false;return r}
-const L3=['A','B','C','D','E'];
+const L3='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');const PLET=L3;
+function chosenVars(){const c=lastVars.filter(v=>v.__sel);return c.length?c:lastVars}
 function vSpecs(v){const fn=(FONTS.find(f=>f[0]===v.font)||[0,'Police du client'])[1];return[['Dimensions',null],['Lettres',fmt(v.h)+' de haut · épaisseur '+fmt(v.t)],['Police',fn],['Finition',FACE[v.finish].n+(FACE[v.finish].paint?' · '+v.face.toUpperCase():'')],['Fixation',FIXN[v.fix]||BASEN[v.base]],['Éclairage',v.light&&v.light!=='none'?(v.light==='halo'?'Rétroéclairage LED':v.light==='face'?'Faces lumineuses':'Halo + faces lumineuses'):'Sans'],['Matière',MATS[v.mat].n]]}
 async function boardPDF(list){list=list||lastVars;if(!list.length)return;busy(true);await new Promise(r=>setTimeout(r,40));
   try{const doc=new jsPDF({unit:'mm',format:'a4',orientation:'l'});const W=297,H=210;const p=lastAsk||{j:J||{}};const client=(p.j&&p.j.client)||(J&&J.client)||'';const co=T.company||'Atelier Lettres 3D';const date=new Date().toLocaleDateString('fr-FR');
@@ -7491,14 +7500,14 @@ async function boardPDF(list){list=list||lastVars;if(!list.length)return;busy(tr
       const main=renderV(v,'thumb',1800,1200,{});const face=renderV(v,'front',900,600,{});const third=v.light&&v.light!=='none'?renderV(v,'thumb',900,600,{night:!v.night}):renderV(v,'thumb',900,600,{human:true});
       doc.addImage(main.img,'JPEG',0,0,192,128);doc.addImage(face.img,'JPEG',0,130,95,63.3);doc.addImage(third.img,'JPEG',97,130,95,63.3);
       doc.setFontSize(8);doc.setTextColor(110);doc.text('Vue de face',2,196.5);doc.text(v.light&&v.light!=='none'?(v.night?'En journée':'En soirée'):'À l’échelle (silhouette 1,75 m)',99,196.5);
-      const x=202;doc.setTextColor(18,64,224);doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text('PROPOSITION '+L3[i],x,18);
+      const x=202;doc.setTextColor(18,64,224);doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text('PROPOSITION '+(v.__L||L3[i]),x,18);
       doc.setTextColor(15);doc.setFontSize(20);doc.text(doc.splitTextToSize(v.text.replace(/\n/g,' '),85),x,28);
       let y=48;doc.setFontSize(9.5);vSpecs(v).forEach(([a,b])=>{if(a==='Dimensions')b=fmt(main.w)+' × '+fmt(main.h);doc.setFont('helvetica','bold');doc.setTextColor(110);doc.text(a.toUpperCase(),x,y);doc.setFont('helvetica','normal');doc.setTextColor(20);const tt=doc.splitTextToSize(String(b),85);doc.text(tt,x,y+4.6);y+=8+tt.length*4.4});
       doc.setFillColor(238,242,255);doc.roundedRect(x,y+2,85,26,3,3,'F');doc.setTextColor(90);doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.text('PRIX INDICATIF',x+5,y+9);doc.setTextColor(18,64,224);doc.setFontSize(20);doc.text(eur(main.price).replace(/\u202f/g,' ')+' HT',x+5,y+21);
       doc.setFontSize(7.5);doc.setTextColor(130);doc.setFont('helvetica','normal');doc.text(doc.splitTextToSize('Fabrication en France, découpe dans votre fichier, BAT à valider avant découpe. Visuel non contractuel.',85),x,H-12)}
     // choix et signature
     doc.addPage('a4','l');doc.setTextColor(15);doc.setFont('helvetica','bold');doc.setFontSize(22);doc.text('Votre choix',16,24);doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(90);doc.text('Cochez la proposition retenue, datez et signez : nous préparons le BAT avant la découpe.',16,32);
-    list.forEach((v,i)=>{const x=16+i*(265/list.length),w=265/list.length-8;const r=renderV(v,'thumb',800,533,{});doc.addImage(r.img,'JPEG',x,42,w,w/1.5);doc.setDrawColor(18,64,224);doc.setLineWidth(.5);doc.rect(x,46+w/1.5,6,6);doc.setTextColor(15);doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('Proposition '+L3[i],x+9,51+w/1.5);doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(18,64,224);doc.text(eur(r.price).replace(/\u202f/g,' ')+' HT',x+9,57+w/1.5)});
+    list.forEach((v,i)=>{const x=16+i*(265/list.length),w=265/list.length-8;const r=renderV(v,'thumb',800,533,{});doc.addImage(r.img,'JPEG',x,42,w,w/1.5);doc.setDrawColor(18,64,224);doc.setLineWidth(.5);doc.rect(x,46+w/1.5,6,6);doc.setTextColor(15);doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('Proposition '+(v.__L||L3[i]),x+9,51+w/1.5);doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(18,64,224);doc.text(eur(r.price).replace(/\u202f/g,' ')+' HT',x+9,57+w/1.5)});
     doc.setDrawColor(180);doc.setLineWidth(.3);doc.rect(16,150,130,40);doc.rect(152,150,129,40);doc.setFontSize(9);doc.setTextColor(90);doc.text('Date',19,156);doc.text('Signature et cachet du client',155,156);
     doc.setFontSize(7.5);doc.setTextColor(130);doc.text('Visuels non contractuels. Couleurs indicatives à l’écran. Prix indicatifs HT, hors pose et livraison sauf mention. '+co,16,203);
     dl('Plaquette '+(client||'propositions').replace(/[^\p{L}\p{N} _-]/gu,'')+'.pdf',doc.output('blob'));toast('Plaquette PDF créée')}catch(e){console.error(e);toast('Erreur pendant la création du PDF')}finally{busy(false);if(J&&$('sEd').classList.contains('on'))build(true)}}
@@ -7506,9 +7515,9 @@ async function boardPDF(list){list=list||lastVars;if(!list.length)return;busy(tr
 let presList=[],presI=0,presAsk=false,presKeep=null;
 function present(list,i,fromAsk){presList=list.map(v=>{const c=JSON.parse(JSON.stringify(v));delete c.__img;return c});presAsk=!!fromAsk;presKeep=JSON.stringify(S);
   $('pres').classList.add('on');$('presView').append(R.domElement);running=true;ctl.autoRotate=true;ctl.autoRotateSpeed=.5;
-  $('pTabs').innerHTML=presList.length>1?presList.map((v,k)=>`<button data-i="${k}">${L3[k]}</button>`).join(''):'';presShow(i||0)}
+  $('pTabs').innerHTML=presList.length>1?presList.map((v,k)=>`<button data-i="${k}">${v.__L||L3[k]}</button>`).join(''):'';presShow(i||0)}
 function presShow(i){presI=i;S=JSON.parse(JSON.stringify(presList[i]));histLock=true;size();build();histLock=false;fit();
-  const cl=(presAsk?(lastAsk&&lastAsk.j.client):(J&&J.client))||'';$('pTitle').textContent=cl?'Pour '+cl:'Votre lettrage';$('pSub').textContent=(presList.length>1?'Proposition '+L3[i]+' · ':'')+S.text.replace(/\n/g,' ');
+  const cl=(presAsk?(lastAsk&&lastAsk.j.client):(J&&J.client))||'';$('pTitle').textContent=cl?'Pour '+cl:'Votre lettrage';$('pSub').textContent=(presList.length>1?'Proposition '+(presList[i].__L||L3[i])+' · ':'')+S.text.replace(/\n/g,' ');
   $('pSpecs').innerHTML=vSpecs(S).map(([a,b])=>`<div><b>${esc(a)}</b> : ${esc(a==='Dimensions'?fmt(stats.W)+' × '+fmt(stats.H):b)}</div>`).join('');$('pPrice').textContent=eur(quote().ht);
   $('pTabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.i===i)));$('pNight').textContent=S.night?'Jour':'Soir'}
 function presClose(){$('pres').classList.remove('on');view.prepend(R.domElement);ctl.autoRotate=false;$('vRot').setAttribute('aria-pressed','false');
@@ -7516,7 +7525,7 @@ function presClose(){$('pres').classList.remove('on');view.prepend(R.domElement)
 $('pTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)presShow(+b.dataset.i)});
 $('pClose').onclick=presClose;$('pNight').onclick=()=>{presList[presI].night=!presList[presI].night;presShow(presI)};
 $('pPhoto').onclick=async()=>{busy(true);await new Promise(r=>setTimeout(r,40));try{const keep=ctl.autoRotate;ctl.autoRotate=false;dl(base()+' photo.jpg',dataBlob(photo(2400,1600,'image/jpeg',.93)));ctl.autoRotate=keep;toast('Photo HD créée')}finally{busy(false)}};
-$('pChoose').onclick=()=>{const i=presI;if(presAsk){$('pres').classList.remove('on');view.prepend(R.domElement);ctl.autoRotate=false;lastVars[i]=Object.assign(lastVars[i]||{},presList[i]);pickVariant(i,'valide')}
+$('pChoose').onclick=()=>{const i=presI;if(presAsk){$('pres').classList.remove('on');view.prepend(R.domElement);ctl.autoRotate=false;const li=presList[i].__idx!=null?presList[i].__idx:i;lastVars[li]=Object.assign(lastVars[li]||{},presList[i]);pickVariant(li,'valide')}
   else{S=JSON.parse(JSON.stringify(presList[i]));$('pres').classList.remove('on');view.prepend(R.domElement);ctl.autoRotate=false;size();if(J){J.status='valide';statusUI();ui();build(true);save(true)}celebrate();toast('Proposition validée par le client')}};
 addEventListener('keydown',e=>{if(!$('pres').classList.contains('on'))return;if(e.key==='Escape')presClose();if(e.key==='ArrowRight'&&presList.length>1)presShow((presI+1)%presList.length);if(e.key==='ArrowLeft'&&presList.length>1)presShow((presI+presList.length-1)%presList.length)});
 // modification en une phrase dans l'éditeur
@@ -7548,9 +7557,9 @@ function initMic(btn,target,onEnd){const SR=window.SpeechRecognition||window.web
 const EXAMPLES=['Pour la boulangerie Martin, BOULANGERIE en lettres dorées de 30 cm, pose sur la façade à 2,5 m du sol, livraison le 15 janvier','Stand salon : DISTRIHUB 80 cm de haut en bleu sur socle noir, épaisseur 20 cm, 2 exemplaires','Mariage de Julie et Karim : « LOVE » 1 m posé au sol, blanc brillant','Prénom « Inès » style manuscrit rose, 40 cm, à coller au mur de la chambre'];
 function initAsk(){$('askEx').innerHTML=EXAMPLES.map((e,i)=>`<button data-i="${i}">${esc(e.slice(0,48))}…</button>`).join('');
   $('askEx').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('askText').value=EXAMPLES[+b.dataset.i];runAsk()});
-  $('askGo').onclick=()=>runAsk();$('askMore').onclick=()=>runAsk(true);$('askBoard').onclick=()=>boardPDF();$('askPresent').onclick=()=>present(lastVars,0,true);
+  $('askGo').onclick=()=>runAsk();$('askMore').onclick=()=>runAsk(true);$('askBoard').onclick=()=>{let c=chosenVars();if(c.length>6){toast('Plaquette : les 6 premières propositions cochées ★');c=c.slice(0,6)}boardPDF(c)};$('askPresent').onclick=()=>present(chosenVars(),0,true);
   $('askText').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();runAsk()}});
-  $('askProps').addEventListener('click',e=>{const b=e.target.closest('.prop');if(b)pickVariant(+b.dataset.i)});
+  $('askProps').addEventListener('click',e=>{const d=e.target.closest('.del');if(d){e.preventDefault();e.stopPropagation();const k=+d.dataset.k,v=lastVars[k];lastVars.splice(k,1);drawProps();undoBar('Proposition '+v.__L+' supprimée',()=>{lastVars.splice(Math.min(k,lastVars.length),0,v);$('askOut').hidden=false;drawProps()});return}const t=e.target.closest('.pick');if(t){e.preventDefault();e.stopPropagation();const v=lastVars[+t.dataset.k];v.__sel=!v.__sel;t.classList.toggle('on',v.__sel);t.setAttribute('aria-checked',v.__sel);t.textContent=(v.__sel?'★':'☆')+' Pour le client';return}const b=e.target.closest('.prop');if(b)pickVariant(+b.dataset.i)});
   initMic($('askMic'),$('askText'));
   $('hHelp').onclick=()=>$('mHelp').classList.add('on');$('helpOk').onclick=()=>$('mHelp').classList.remove('on');$('mHelp').addEventListener('click',e=>{if(e.target.id==='mHelp')$('mHelp').classList.remove('on')})}
 // petite fête quand un dossier est prêt
