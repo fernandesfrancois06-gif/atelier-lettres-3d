@@ -298,6 +298,7 @@ input[type=range]{accent-color:var(--ink)}
 .fixl button:hover{border-color:#c9ced6}
 .fixl button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
 
+.more-cta{background:linear-gradient(135deg,#0d9488,#4f46e5)!important;color:#fff!important;border:0!important;font-weight:650}
 /* ===== Couleurs pro (2026-12) ===== */
 :root{--acc:#4f46e5;--acc2:#7c3aed;--pink:#db2777;--teal:#0d9488;--orange:#ea580c;--grad:linear-gradient(135deg,#4f46e5 0%,#7c3aed 55%,#db2777 100%)}
 .top{border-bottom:0;box-shadow:0 1px 0 var(--line)}
@@ -376,7 +377,7 @@ input[type=range],.chk input,input[type=checkbox]{accent-color:var(--acc)}
       <div class="understood" id="askChips"></div>
       <h2 style="font-size:20px;margin:16px 0 10px">Choisissez une proposition</h2>
       <div class="props" id="askProps"></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sm" id="askPresent">▶ Présenter au client</button><button class="btn g sm" id="askBoard">Plaquette PDF des propositions</button><button class="btn g sm" id="askMore">3 autres idées</button></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sm" id="askPresent">▶ Présenter au client</button><button class="btn g sm" id="askBoard">Plaquette PDF des propositions</button><button class="btn sm more-cta" id="askMore">🔄 3 autres idées</button></div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn g sm" id="hNew">Remplir moi-même, étape par étape</button><button class="btn g sm" id="hTarifs">Tarifs</button><button class="btn g sm" id="hHelp">Comment ça marche ?</button></div>
   </div>
@@ -7447,21 +7448,30 @@ function variants(p,seed){const base=Object.assign(JSON.parse(JSON.stringify(DEF
     if(i===1&&!p.s.base&&v.base==='socle'){v.base='plaque';v.fix='plaque';v.bh=1}
     if(!v.fix)v.fix={none:'sol',socle:'socle',plaque:'plaque',mural:'colle'}[v.base];
     v.decor=p.s.decor||(v.base==='mural'?(v.light!=='none'?'brique':'blanc'):'studio');
+    if(seed){const k=seed/3,j=i+k;
+      if(!p.s.font)v.font=pool[(i*3+k*2)%pool.length];
+      if(p.s.face){const BC=['#111111','#ffffff','#3a3d42','#0b2a5b','#c9a24a','#8c6a3b'];v.bcol=BC[(j*5+1)%BC.length];if(v.bcol.toLowerCase()===String(v.face).toLowerCase())v.bcol='#8a8f98';
+        const FIN=FACE[v.finish]&&FACE[v.finish].paint===2?['metal','miroir','or_feuille','brillant']:['brillant','mat','satin','vernis'];const fz=FIN.filter(f=>FACE[f]);if(!p.s.finish&&fz.length)v.finish=fz[j%fz.length]}
+      if(!p.s.base){const BS=v.h>=80?['none','socle','none']:(v.decor==='brique'||p.s.decor==='brique')?['mural','socle','plaque']:['socle','plaque','none'];v.base=BS[j%3];v.fix={none:'sol',socle:'socle',plaque:'plaque',mural:'colle'}[v.base];if(v.base==='plaque')v.bh=1}
+      if(!p.s.light&&i===(k%3)&&v.base!=='none')v.light='halo';
+      v.decor=p.s.decor||(v.base==='mural'?'brique':'studio')}
     out.push(v)}
   return out}
 function fitWidth(v,width){const saveS=S;S=v;histLock=true;build(true);if(stats.W){v.h=Math.round(v.h*width/stats.W*10)/10;S=v;build(true)}S=saveS;histLock=false}
 function render(v){return renderV(v,'thumb',720,540,{})}
 let lastAsk=null,lastVars=[],seed=0;
 function describe(v){const fn=(FONTS.find(f=>f[0]===v.font)||[0,'Police client'])[1];return fn+' · '+FACE[v.finish].n+' · '+(FIXN[v.fix]||BASEN[v.base])+(v.light&&v.light!=='none'?' · LED':'')}
-async function runAsk(more){const raw=$('askText').value.trim();if(!raw){toast('Décrivez d’abord la demande du client');$('askText').focus();return}
+const MORE_RE=/^\s*(?:donne[- ]moi\s+|encore\s+|propose[- ]moi\s+)?(?:\d+|trois|deux|quelques)?\s*(?:autres?|nouvelles?|d.autres|plus\s+d.)\s*(?:\d+\s*)?(?:idees?|idées?|propositions?|variantes?|modeles?|modèles?|choix)\s*[.!?]*\s*$/i;
+let lastRaw='';
+async function runAsk(more){let raw=$('askText').value.trim();if(MORE_RE.test(raw)){if(lastRaw){$('askText').value=lastRaw;raw=lastRaw;more=true}else{toast('Écrivez d’abord la demande du client, puis « 3 autres idées »');return}}if(!raw){toast('Décrivez d’abord la demande du client');$('askText').focus();return}
   busy(true);await new Promise(r=>setTimeout(r,40));
-  try{if(!more){lastAsk=parseRequest(raw);seed=0}else seed+=3;
+  try{if(!more||!lastAsk||raw!==lastRaw){lastAsk=parseRequest(raw);seed=0;lastRaw=raw}else seed+=3;
     const p=lastAsk;lastVars=variants(p,seed);if(p.width)lastVars.forEach(v=>fitWidth(v,p.width));
     $('askChips').innerHTML=p.got.map(g=>`<span>✓ ${esc(g)}</span>`).join('')+p.chose.map(g=>`<span class="ch">• ${esc(g)}</span>`).join('');
     const L=['A','B','C'];const R2=lastVars.map(render);
     $('askProps').innerHTML=R2.map((r,i)=>`<button class="prop" data-i="${i}"><img src="${r.img}" alt="Proposition ${L[i]}"><div><strong>Proposition ${L[i]}</strong><small>${esc(describe(lastVars[i]))}</small><small>${fmt(r.w)} × ${fmt(r.h)}</small><span class="pp">${eur(r.price)} HT</span></div></button>`).join('');
     lastVars.forEach((v,i)=>v.__img=R2[i].img);
-    $('askOut').hidden=false;$('askOut').scrollIntoView({behavior:'smooth',block:'start'})}
+    $('askOut').hidden=false;$('askOut').scrollIntoView({behavior:'smooth',block:'start'});if(seed)toast('3 nouvelles idées (série '+(seed/3+1)+')')}
   catch(e){console.error(e);toast('Je n’ai pas réussi à préparer les propositions')}finally{busy(false)}}
 function pickVariant(i,status){const v=JSON.parse(JSON.stringify(lastVars[i]));delete v.__img;const p=lastAsk;
   J={id:uid(),ref:nextRef(),client:'',contact:'',tel:'',mail:'',due:'',notes:'',status:status||'devis',created:Date.now()};Object.assign(J,p.j);
@@ -7527,7 +7537,7 @@ function applyCommand(raw){const t=' '+norm(raw)+' ';const before=JSON.stringify
   if(/(fond|decor) (en )?beton/.test(t))S.decor='beton';if(/brique/.test(t))S.decor='brique';if(/(fond|decor|mur) blanc/.test(t))S.decor='blanc';if(/parquet|plancher/.test(t))S.decor='bois';
   if(JSON.stringify(S)===before&&!human.visible){toast('Je n’ai pas compris. Essayez : « plus grand », « en blanc mat », « sur socle noir », « police manuscrite »');return}
   ui();build();toast('C’est fait'+(p.got.length?' : '+p.got.slice(0,3).join(', '):msg.length?' : '+msg.join(', '):''))}
-$('cmdForm').addEventListener('submit',e=>{e.preventDefault();const v=$('cmdIn').value.trim();if(!v)return;applyCommand(v);$('cmdIn').value=''});
+$('cmdForm').addEventListener('submit',e=>{e.preventDefault();const v=$('cmdIn').value.trim();if(!v)return;if(MORE_RE.test(v)&&lastRaw){$('cmdIn').value='';$('nHome').onclick();setTimeout(()=>{$('askText').value=lastRaw;runAsk(true)},300);return}applyCommand(v);$('cmdIn').value=''});
 // dictée vocale (si le navigateur la propose)
 function initMic(btn,target,onEnd){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;btn.hidden=false;let rec=null;
   btn.onclick=()=>{if(rec){rec.stop();return}rec=new SR();rec.lang='fr-FR';rec.interimResults=true;rec.continuous=true;const start=target.value?target.value+' ':'';
