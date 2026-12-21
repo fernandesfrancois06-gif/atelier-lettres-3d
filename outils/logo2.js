@@ -1,0 +1,14 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+ const p=await b.newPage({viewport:{width:1280,height:720}});const errs=[];p.on('pageerror',e=>errs.push(String(e)));
+ await p.goto('file://'+process.argv[2]);await p.waitForTimeout(5000);await p.click("text=C'est parti").catch(()=>{});
+ await p.evaluate(()=>{[...document.querySelectorAll('#tpls button')].find(x=>/Enseigne/.test(x.textContent)).click()});
+ await p.waitForTimeout(4000);
+ await p.setInputFiles('#vLogo','/tmp/logo.png');await p.waitForTimeout(5000);
+ await p.screenshot({path:'/tmp/logo_a.jpg',type:'jpeg',quality:75});
+ console.log(await p.evaluate(()=>{const S=window.__atelier._t;return JSON.stringify({})}));
+ await p.evaluate(()=>{document.querySelector('#lieux .lcats span[data-c="f"]')&&document.querySelector('#lieux .lcats span[data-c="f"]').click();const b=document.querySelector('#lieux button[data-f="f_noir"]');b&&b.click()});await p.waitForTimeout(5000);
+ await p.screenshot({path:'/tmp/logo_b.jpg',type:'jpeg',quality:75});
+ await p.evaluate(()=>{document.querySelector('#lieux .lcats span[data-c="b"]').click();document.querySelector('#lieux button[data-l]').click()});await p.waitForTimeout(6000);
+ await p.screenshot({path:'/tmp/logo_c.jpg',type:'jpeg',quality:75});
+ console.log('errors',JSON.stringify(errs));await b.close()})();

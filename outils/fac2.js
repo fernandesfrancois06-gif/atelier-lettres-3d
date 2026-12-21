@@ -1,0 +1,16 @@
+const {chromium}=require('playwright');
+(async()=>{const file=process.argv[2];
+ const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+ const p=await b.newPage({viewport:{width:1280,height:820}});const errs=[];p.on('pageerror',e=>errs.push(String(e)));
+ await p.goto('file://'+file);await p.waitForTimeout(5000);await p.click("text=C'est parti").catch(()=>{});
+ await p.click('#tpls button >> nth=2',{force:true});await p.waitForTimeout(2500);
+ await p.evaluate(()=>{const T=window.__atelier._t;T.set({decor:'lieu'});T.ui();T.stage()});
+ await p.evaluate(()=>document.querySelector('#lieux .lcats span[data-c="f"]').click());
+ await p.evaluate(()=>document.querySelector('#lieux button[data-f="f_brique"]').click());await p.waitForTimeout(3000);
+ const n1=await p.evaluate(()=>window.__atelier._t.stage&&document.querySelector('canvas')&&0);
+ const cnt=()=>p.evaluate(()=>{let n=0;window.__atelier._t;return 0});
+ await p.screenshot({path:'/tmp/fac2a.jpg',type:'jpeg'});
+ await p.evaluate(()=>document.querySelector('#lieux .lcats span[data-c="b"]').click());
+ await p.evaluate(()=>document.querySelector('#lieux button[data-l]').click());await p.waitForTimeout(4000);
+ await p.screenshot({path:'/tmp/fac2b.jpg',type:'jpeg'});
+ console.log('errors',JSON.stringify(errs));await b.close()})();

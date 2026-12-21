@@ -1,0 +1,26 @@
+const {chromium}=require('playwright');
+(async()=>{
+ const [file,out]=process.argv.slice(2);
+ const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+ const p=await b.newPage({viewport:{width:1280,height:1000},acceptDownloads:true});
+ const errs=[];p.on('pageerror',e=>errs.push(String(e)));
+ await p.goto('file://'+file);await p.waitForTimeout(5000);
+ await p.click("text=C'est parti").catch(()=>{});
+ const names=async()=>(await p.$$eval('#askProps .prop strong',a=>a.map(x=>x.textContent.replace('Proposition ','')))).join('');
+ await p.fill('#askText','Pour la boulangerie Martin, le mot BOULANGERIE en lettres dorées de 30 cm, pose sur la façade');
+ await p.click('#askGo');await p.waitForTimeout(3500);
+ await p.click('#askMore');await p.waitForTimeout(3500);await p.click('#askMore');await p.waitForTimeout(3500);
+ console.log('after 2 more:',await names());
+ await p.click('#askProps .prop >> nth=1 >> .del',{force:true});await p.waitForTimeout(500);console.log('del B:',await names());
+ await p.click('#undoBar button');await p.waitForTimeout(500);console.log('undo:',await names());
+ await p.click('#askProps .prop >> nth=2 >> .del',{force:true});await p.waitForTimeout(500);console.log('del C:',await names());
+ for(const n of [0,1,3,4]) await p.click(`#askProps .prop >> nth=${n} >> .pick`,{force:true});
+ await p.waitForTimeout(300);console.log('ed visible?',await p.isVisible('#sEd'));
+ console.log('picks',await p.$$eval('#askProps .pick.on',a=>a.length));
+ await p.screenshot({path:out,type:'jpeg',quality:85});
+ const [dl]=await Promise.all([p.waitForEvent('download',{timeout:90000}),p.click('#askBoard')]);console.log('pdf',dl.suggestedFilename());
+ await p.waitForTimeout(1500);
+ await p.click('#askPresent');await p.waitForTimeout(2500);console.log('tabs',await p.$$eval('#pTabs button',a=>a.map(x=>x.textContent).join(',')));
+ await p.click('#pTabs button >> nth=1',{force:true});await p.waitForTimeout(1500);
+ await p.click('#pChoose',{force:true});await p.waitForTimeout(3000);console.log('ed',await p.isVisible('#sEd'),await p.inputValue('#text').catch(()=>'?'));
+ console.log('errors',JSON.stringify(errs.slice(0,10)));await b.close();})();

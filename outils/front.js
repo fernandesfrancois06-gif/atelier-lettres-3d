@@ -1,0 +1,14 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+ const p=await b.newPage({viewport:{width:1280,height:720}});const errs=[];p.on('pageerror',e=>errs.push(String(e)));
+ await p.goto('file://'+process.argv[2]);await p.waitForTimeout(5000);await p.click("text=C'est parti").catch(()=>{});
+ await p.evaluate(()=>{[...document.querySelectorAll('#tpls button')].find(x=>/Stand/.test(x.textContent)).click()});await p.waitForTimeout(3000);
+ await p.evaluate(()=>document.querySelector('#steps button[data-s="5"]').click());await p.waitForTimeout(500);
+ const drag=async()=>{const v=await (await p.$('#view canvas')).boundingBox();await p.mouse.move(v.x+60,v.y+v.height-60);await p.mouse.down();await p.mouse.move(v.x+400,v.y+v.height-60,{steps:10});await p.mouse.up();await p.waitForTimeout(500)};
+ await p.evaluate(()=>{const b=[...document.querySelectorAll('#decor button')].find(x=>x.dataset.v==='lieu');b.click()});await p.waitForTimeout(5000);
+ await drag();await p.screenshot({path:'/tmp/fr_0.jpg',type:'jpeg',quality:70});
+ await p.evaluate(()=>{document.querySelector('#lieux .lcats span[data-c="b"]').click();document.querySelectorAll('#lieux button[data-l]')[2].click()});await p.waitForTimeout(6000);
+ await p.screenshot({path:'/tmp/fr_1.jpg',type:'jpeg',quality:70});
+ await drag();await p.setInputFiles('#vLogo','/tmp/logo.png');await p.waitForTimeout(5000);
+ await p.screenshot({path:'/tmp/fr_2.jpg',type:'jpeg',quality:70});
+ console.log('errors',JSON.stringify(errs));await b.close()})();

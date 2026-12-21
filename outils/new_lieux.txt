@@ -1,0 +1,43 @@
+gear_store|Magasin, rayonnages|i|b
+witsand_woolshop|Petite boutique|i|b
+gym_entrance|Accueil salle de sport|i|b
+boma|Restaurant voûté|i|b
+bush_restaurant|Salle de restaurant|i|b
+warm_restaurant_night|Restaurant le soir|n|b
+colorful_studio|Bar lounge|i|b
+rostock_arches|Arcades le soir|n|c
+royal_esplanade|Galerie commerciale|i|c
+hamburg_hbf|Grande gare|i|c
+rostock_laage_airport|Hall d'aéroport|i|c
+metro_noord|Station moderne|i|c
+subway_entrance|Entrée de métro|i|c
+st_fagans_interior|Hall de musée|i|c
+sculpture_exhibition|Salle d'exposition|i|c
+large_corridor|Grand couloir|i|c
+zawiszy_czarnego|Façades de rue|o|e
+urban_street_01|Rue commerçante|o|e
+urban_street_02|Ruelle en ville|o|e
+canary_wharf|Quartier d'affaires 2|o|e
+german_town_street|Rue de zone d'activité|o|e
+bethnal_green_entrance|Devanture en brique|o|e
+palermo_sidewalk|Trottoir de boutiques|o|e
+evening_museum_courtyard|Parvis moderne le soir|n|e
+neuer_zollhof|Place moderne de nuit|n|e
+vignaioli_night|Petite place de nuit|n|e
+mall_parking_lot|Parking de centre commercial|o|e
+wide_street_01|Grande avenue|o|e
+empty_warehouse_01|Entrepôt|i|w
+old_depot|Ancien dépôt|i|w
+autoshop_01|Garage auto|i|w
+machine_shop_03|Atelier industriel|i|w
+hangar_interior|Hangar|i|w
+empty_workshop|Atelier vide|i|w
+workshop|Petit atelier|i|w
+dancing_hall|Salle de bal|i|s
+music_hall_02|Salle de spectacle|i|s
+school_hall|Salle avec scène|i|s
+tv_studio|Plateau TV|i|s
+white_studio_01|Studio photo blanc|i|s
+wooden_studio_10|Studio lumières couleur|i|s
+unfinished_office|Bureaux en travaux|i|o
+small_empty_room_3|Bureau vide|i|o
