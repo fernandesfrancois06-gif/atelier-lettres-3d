@@ -1,0 +1,40 @@
+ballroom|Salle de bal|i|g
+old_hall|Grand hall ancien|i|g
+music_hall_01|Salle de spectacle|i|g
+museum_of_ethnography|Grand musée|i|g
+country_club|Salle de réception|i|g
+dresden_station_night|Gare de nuit|n|g
+cinema_hall|Salle de cinéma|i|g
+circus_arena|Arène|i|g
+photo_studio_broadway_hall|Grande salle claire|i|g
+photo_studio_london_hall|Salle à colonnes|i|g
+old_bus_depot|Dépôt de bus|i|w
+small_hangar_01|Hangar|i|w
+machine_shop_01|Atelier mécanique|i|w
+industrial_workshop_foundry|Fonderie|i|w
+aircraft_workshop_01|Hangar avions|i|w
+parking_garage|Parking|i|w
+skylit_garage|Garage verrière|i|w
+interior_construction|Chantier intérieur|i|m
+unfinished_office_night|Plateau brut (soir)|n|m
+abandoned_construction|Béton brut|i|m
+abandoned_hall_01|Hall brut|i|m
+abandoned_factory_canteen_01|Ancienne cantine|i|m
+small_empty_room_1|Pièce vide|i|m
+small_empty_room_4|Pièce vide claire|i|m
+abandoned_workshop|Atelier brut|i|m
+abandoned_tiled_room|Mur carrelé brut|i|m
+red_wall|Mur rouge|o|e
+docklands_01|Docks|o|e
+palermo_square|Place au soleil|o|e
+piazza_bologni|Piazza|o|e
+braustuble_alley|Ruelle|o|e
+overcast_industrial_courtyard|Cour industrielle|o|e
+factory_yard|Zone d'activité|o|e
+medieval_cafe|Terrasse de café|o|e
+blocky_photo_studio|Studio photo|i|s
+cyclorama_hard_light|Fond blanc|i|s
+neon_photostudio|Studio néon|i|s
+billiard_hall|Salle de billard|i|b
+crossfit_gym|Salle de sport|i|b
+reading_room|Salle de lecture|i|o
